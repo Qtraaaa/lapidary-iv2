@@ -10,14 +10,14 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2139';
-import { STORY, SITES, GEMS } from './data.js?v=2139';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2139';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2139';
-import { markLayer } from './shards.js?v=2139';
-import { flyTo } from './view.js?v=2139';
-import { kick } from './main.js?v=2139';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2139';
+import { TALE, TR, RING } from './config.js?v=2140';
+import { STORY, SITES, GEMS } from './data.js?v=2140';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2140';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2140';
+import { markLayer } from './shards.js?v=2140';
+import { flyTo } from './view.js?v=2140';
+import { kick } from './main.js?v=2140';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2140';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -466,15 +466,12 @@ function tlLay() {
   // v2.13.1 (사용자 261218 "확대됨에 따라 아랫부분 잘림"): labels pushed apart are then kept inside the axis — pushed back up from the bottom,
   // and when there are more than fit, the gap shrinks to what fits
   const ax = T.sv.querySelector('.ax'); if (!ax) return; const H = ax.clientHeight, O = [...ax.querySelectorAll('i')].map(el => ({ el, y: +el.dataset.y * H })).sort((a, b) => a.y - b.y);
-  if (!O.length) return; const fs = parseFloat(getComputedStyle(O[0].el.querySelector('b')).fontSize) || 12, gapPx = fs * 1.25;
-  O.forEach(o => { o.show = true });
-  if (O.length * gapPx <= H + gapPx * .5) { // all fit: push apart, then back up from the bottom
-    let last = -Infinity; O.forEach(o => { o.ly = Math.max(o.y, last + gapPx); last = o.ly });
-    let next = H - fs * .5; for (let i = O.length - 1; i >= 0; i--) { O[i].ly = Math.max(0, Math.min(O[i].ly, next)); next = O[i].ly - gapPx }
-  } else { // too many for the height: no overlap — a label only where there is room (high confidence first), the rest keep their tick and tip
-    const pick = [...O].sort((a, b) => (b.el.classList.contains('h') - a.el.classList.contains('h')) || b.y - a.y), took = [];
-    pick.forEach(o => { o.ly = Math.max(0, Math.min(H - fs * .5, o.y)); o.show = took.every(t => Math.abs(t - o.ly) >= gapPx); if (o.show) took.push(o.ly) });
-  }
+  // v2.13.6 (사용자 261218 "나머지 데이터를 다 밀어 버림"): every year keeps its label — when they do not fit, the labels get smaller instead of hidden
+  if (!O.length) return; O.forEach(o => { const b = o.el.querySelector('b'); b.style.fontSize = ''; b.style.visibility = '' });
+  const fs0 = parseFloat(getComputedStyle(O[0].el.querySelector('b')).fontSize) || 12, fs = Math.max(7, Math.min(fs0, H / O.length / 1.2)), gapPx = fs * 1.2;
+  if (fs < fs0) O.forEach(o => { o.el.querySelector('b').style.fontSize = fs + 'px' });
+  O.forEach(o => { o.show = true }); let last = -Infinity; O.forEach(o => { o.ly = Math.max(o.y, last + gapPx); last = o.ly });
+  let next = H - fs * .5; for (let i = O.length - 1; i >= 0; i--) { O[i].ly = Math.min(O[i].ly, next); next = O[i].ly - gapPx }
   // v2.13.4 (사용자 261218 "1500이랑 2009가 같은 높이로 보임 · 대각선으로 선을 끌고 오기"): a leader runs from each tick's end to its pushed label
   O.forEach(o => { const b = o.el.querySelector('b'); o.el.style.top = o.y + 'px'; b.style.transform = `translateY(${(o.ly - o.y).toFixed(1)}px)`; b.style.visibility = o.show ? '' : 'hidden';
     let ld = o.el.querySelector('.ld'); if (!ld) { ld = document.createElement('s'); ld.className = 'ld'; o.el.prepend(ld) }

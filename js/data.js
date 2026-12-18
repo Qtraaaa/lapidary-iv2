@@ -1,5 +1,5 @@
 // Data: facets.json (map faces) + gems.json + sites.json (site pins) + story.json (v2.7.0 four chapters), or window.LAPIDARY_DATA when the page carries its data inline (standalone file)
-import { ORDER, NL } from './config.js?v=2139';
+import { ORDER, NL } from './config.js?v=2140';
 
 export let MAP, GEMS, SITES = [], STORY = {}, SHEET = {};
 // face grey levels (seeded, fixed): land by rock family, sea darker; RANK = face family -> shell index, LAYER = shell -> land faces

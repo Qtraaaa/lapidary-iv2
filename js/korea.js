@@ -2,7 +2,7 @@
 // Top-right "한반도" button → a small panel: ① Mindat records on the Korean peninsula for the 26 gems (gems.json kr, counts only),
 // ② places named in Korean geology papers (confidence medium and up, one line each in the worker's words, docs/DATA_SOURCES.md 1-9).
 // A row with a gem in the demo lights that gem on the globe.
-import { GEMS } from './data.js?v=2139';
+import { GEMS } from './data.js?v=2140';
 
 const LIT = [
   { g: 'amethyst', ko: '자수정', at: '울산 울주 언양 일대', t: '언양 화강암 안에서 나옴. 결정 아래쪽부터 무색·유백색 → 옅은 연수정 → 자수정 순으로 색띠가 바뀜', s: '언양자수정의 내포물에 관한 연구 (1988)', u: 'https://koreascience.kr/article/JAKO198825552390043.page?lang=ko' },

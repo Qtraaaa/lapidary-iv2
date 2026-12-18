@@ -1,10 +1,10 @@
 // Base layer (offscreen): globe disc, sea and land faces; with spread shells, each shell shaded
 // Faces sharing one grey are drawn as one path (one fill + one seam stroke per grey), far-side faces are skipped by their centre first
-import { NL, SEAM } from './config.js?v=2139';
-import { MAP, greyV, seaV, LAYER } from './data.js?v=2139';
-import { V, L } from './state.js?v=2139';
-import { GL, GS, rot, faceSide, lay, shade, POS, seamPath } from './projection.js?v=2139';
-import { glBase, glRender } from './baseGL.js?v=2139';
+import { NL, SEAM } from './config.js?v=2140';
+import { MAP, greyV, seaV, LAYER } from './data.js?v=2140';
+import { V, L } from './state.js?v=2140';
+import { GL, GS, rot, faceSide, lay, shade, POS, seamPath } from './projection.js?v=2140';
+import { glBase, glRender } from './baseGL.js?v=2140';
 
 export let base = null;
 // v2.6.3: the faces are drawn by WebGL2 when the browser has it (baseGL.js); this Canvas 2D drawing stays as the fallback

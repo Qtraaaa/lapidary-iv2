@@ -3,8 +3,8 @@
 // never showed (all countries, rock families of the record faces, survey colour families, the whole timeline, site pins, second checks).
 // Only values already cleared for the page (docs/DATA_SOURCES.md): Mindat as counts, story.json lines with their sources, Wikipedia coordinates.
 // A second shView lays all 26 gems side by side; a row there switches the lit gem.
-import { GEMS, STORY, SITES, SHEET } from './data.js?v=2139';
-import { reduce } from './state.js?v=2139';
+import { GEMS, STORY, SITES, SHEET } from './data.js?v=2140';
+import { reduce } from './state.js?v=2140';
 
 const shEsc = t => String(t ?? '-').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const shNf = v => v == null || v === '' ? '-' : Number(v).toLocaleString();
