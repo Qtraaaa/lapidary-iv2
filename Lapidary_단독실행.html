@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.12.5 (② 옛 색 사전 색이 지구 파편과 함께 왼쪽 아래 보석 원판에도 입혀짐 | v2.12.4 = ⑤ 연표·옛 색 사전·산지 핀을 표에서 해+문장 목록으로 | v2.12.3 = ⑤ 연표 표 칸 너비 고정, 사건 칸이 짓눌리지 않음 | v2.12.2 = ⑤ 화면이 안 보이던 문제: body 상태 클래스 이름이 시트 패널과 겹침 | v2.12.1 = ③ 가이드 선은 지구 아래 호를 돌아서 감, 보석 이름끼리·다른 보석과 안 겹치게 자리 찾기 | v2.12.0 = ④ 다음에 ⑤ 기록 데이터 화면: 지구가 비켜나고 보석별 시트·26종 비교 표 | v2.11.13 = ③ 제목 '생기는 환경'으로 줄여 탭 한 줄 | v2.11.12 = ③ 가이드 선은 지구 아래 호 모양대로만 비켜 감 | v2.11.11 = 읽는 법 줄과 범례를 오른쪽 위 i 하나로, 누르거나 올릴 때만 | v2.11.10 = 긴 탭 이름은 두 줄로 | v2.11.9 = 왼쪽 아래 탭도 장 제목 그대로 2×2 · 넓은 화면에서 궤도를 위 안내 줄 아래로: 보석이 안내 줄에 가리지 않게 | v2.11.8 = 위 안내 줄의 다음 장을 '② 이름이 가리킨 색' 식으로 · ‹ 버튼 가운데 정렬 | v2.11.7 = 카드 이름표 칸 5.4 → 8.4rem: 긴 이름표가 막대에 겹치던 것 | v2.11.6 = ③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.12.6 (③ 가이드 선: 휜 곡선 자체가 호에 닿는지 검사해 곧은 선이나 우회로로 | v2.12.5 = ② 옛 색 사전 색이 지구 파편과 함께 왼쪽 아래 보석 원판에도 입혀짐 | v2.12.4 = ⑤ 연표·옛 색 사전·산지 핀을 표에서 해+문장 목록으로 | v2.12.3 = ⑤ 연표 표 칸 너비 고정, 사건 칸이 짓눌리지 않음 | v2.12.2 = ⑤ 화면이 안 보이던 문제: body 상태 클래스 이름이 시트 패널과 겹침 | v2.12.1 = ③ 가이드 선은 지구 아래 호를 돌아서 감, 보석 이름끼리·다른 보석과 안 겹치게 자리 찾기 | v2.12.0 = ④ 다음에 ⑤ 기록 데이터 화면: 지구가 비켜나고 보석별 시트·26종 비교 표 | v2.11.13 = ③ 제목 '생기는 환경'으로 줄여 탭 한 줄 | v2.11.12 = ③ 가이드 선은 지구 아래 호 모양대로만 비켜 감 | v2.11.11 = 읽는 법 줄과 범례를 오른쪽 위 i 하나로, 누르거나 올릴 때만 | v2.11.10 = 긴 탭 이름은 두 줄로 | v2.11.9 = 왼쪽 아래 탭도 장 제목 그대로 2×2 · 넓은 화면에서 궤도를 위 안내 줄 아래로: 보석이 안내 줄에 가리지 않게 | v2.11.8 = 위 안내 줄의 다음 장을 '② 이름이 가리킨 색' 식으로 · ‹ 버튼 가운데 정렬 | v2.11.7 = 카드 이름표 칸 5.4 → 8.4rem: 긴 이름표가 막대에 겹치던 것 | v2.11.6 = ③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2010,11 +2010,11 @@ function drawEnvGuide(now) {
     ctx.moveTo(ox + r1 * Math.cos(a0), oy + r1 * Math.sin(a0)); ctx.arc(ox, oy, r1, a0, a1); ctx.lineTo(ox + r0 * Math.cos(a1), oy + r0 * Math.sin(a1)); ctx.arc(ox, oy, r0, a1, a0, true); ctx.closePath() }
   ctx.clip('evenodd');
   // v2.12.1 (사용자 261218 "호가 아직도 가이드라인 자름"): a line that would cross the arc strip goes round its nearer tip instead of vanishing under it
-  const inSC = (x, y, m = 6) => { if (!SC) return false; const dx = x - SC.ox, dy = y - SC.oy, r = Math.hypot(dx, dy); if (r < SC.r0 - m || r > SC.r1 + m) return false; let a = Math.atan2(dy, dx); if (a < -Math.PI / 2) a += Math.PI * 2; const mg = m / Math.max(r, 1); return a > SC.a0 - mg && a < SC.a1 + mg };
+  const inSC = (x, y, m = 12) => { if (!SC) return false; const dx = x - SC.ox, dy = y - SC.oy, r = Math.hypot(dx, dy); if (r < SC.r0 - m || r > SC.r1 + m) return false; let a = Math.atan2(dy, dx); if (a < -Math.PI / 2) a += Math.PI * 2; const mg = m / Math.max(r, 1); return a > SC.a0 - mg && a < SC.a1 + mg };
   const cut = (x0, y0, x1, y1) => { for (let i = 1; i < 48; i++) { const t = i / 48; if (inSC(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return true } return false };
   const polar = (a, r) => [SC.ox + r * Math.cos(a), SC.oy + r * Math.sin(a)];
-  const route = (x1, y1) => { // waypoints from the start to (x1, y1) round the arc, or null for a straight run
-    if (!SC || !cut(ax, ay, x1, y1)) return null; const rO = SC.r1 + 16, ga = Math.atan2(y1 - SC.oy, x1 - SC.ox), gr = Math.hypot(x1 - SC.ox, y1 - SC.oy);
+  const route = (x1, y1, force) => { // waypoints from the start to (x1, y1) round the arc, or null for a straight run
+    if (!SC || !force && !cut(ax, ay, x1, y1)) return null; const rO = SC.r1 + 16, ga = Math.atan2(y1 - SC.oy, x1 - SC.ox), gr = Math.hypot(x1 - SC.ox, y1 - SC.oy);
     let best = null;
     for (const side of [1, -1]) { // 1 = left tip (a1), -1 = right tip (a0)
       const tip = side > 0 ? SC.a1 + .12 : SC.a0 - .12, rIn = gr < SC.r0 ? SC.r0 - 16 : rO, P = [polar(tip, (SC.r0 + SC.r1) / 2)];
@@ -2032,12 +2032,15 @@ function drawEnvGuide(now) {
   ctx.globalAlpha = k; ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
   for (const g of ENV.gems) {
     if (!isFinite(g.cx)) continue; const dx = g.cx - ax, dy = g.cy - ay, d = Math.hypot(dx, dy), rr = (g.r || 8) + 5; if (d < rr + 4) continue;
-    const W = route(g.cx, g.cy);
+    // v2.12.6 (사용자 261218 "아직도 잘린다"): the bent line itself is tested along its length, not only the straight chord
+    const ex0 = g.cx - dx / d * rr, ey0 = g.cy - dy / d * rr, mx0 = (ax + ex0) / 2, my0 = (ay + ey0) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18);
+    let curveHit = false; for (let i = 1; i < 64 && !curveHit; i++) { const t = i / 64, u = 1 - t; curveHit = inSC(u * u * ax + 2 * u * t * mx0 + t * t * ex0, u * u * ay + 2 * u * t * my0 + t * t * ey0) }
+    const W = curveHit && cut(ax, ay, ex0, ey0) ? route(g.cx, g.cy, true) : null; // a straight chord that clears the arc beats a detour
     ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]); ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(ax, ay);
     if (W) { const [lx0, ly0] = W[W.length - 1], qx = g.cx - lx0, qy = g.cy - ly0, qd = Math.hypot(qx, qy) || 1; W.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(g.cx - qx / qd * rr, g.cy - qy / qd * rr) }
-    else { const ex = g.cx - dx / d * rr, ey = g.cy - dy / d * rr, mx = (ax + ex) / 2, my = (ay + ey) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18), cv2 = cut(ax, ay, mx, my) || cut(mx, my, ex, ey);
-      if (cv2) ctx.lineTo(ex, ey); else ctx.quadraticCurveTo(mx, my, ex, ey) }
+    else if (curveHit && !cut(ax, ay, ex0, ey0)) ctx.lineTo(ex0, ey0); // no way round: the straight chord, which clears the arc
+    else ctx.quadraticCurveTo(mx0, my0, ex0, ey0);
     ctx.stroke(); ctx.setLineDash([]);
     ctx.globalAlpha = k; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(g.cx, g.cy, rr, 0, Math.PI * 2); ctx.stroke();
     // the name goes on the side away from the globe, else the other side, else it is left out (never half under a panel)

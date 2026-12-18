@@ -10,15 +10,15 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2131';
-import { STORY, SITES, GEMS } from './data.js?v=2131';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2131';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2131';
-import { markLayer } from './shards.js?v=2131';
-import { flyTo } from './view.js?v=2131';
-import { kick } from './main.js?v=2131';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2131';
-import { discPal } from './hud.js?v=2131';
+import { TALE, TR, RING } from './config.js?v=2132';
+import { STORY, SITES, GEMS } from './data.js?v=2132';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2132';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2132';
+import { markLayer } from './shards.js?v=2132';
+import { flyTo } from './view.js?v=2132';
+import { kick } from './main.js?v=2132';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2132';
+import { discPal } from './hud.js?v=2132';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -274,11 +274,11 @@ export function drawEnvGuide(now) {
     ctx.moveTo(ox + r1 * Math.cos(a0), oy + r1 * Math.sin(a0)); ctx.arc(ox, oy, r1, a0, a1); ctx.lineTo(ox + r0 * Math.cos(a1), oy + r0 * Math.sin(a1)); ctx.arc(ox, oy, r0, a1, a0, true); ctx.closePath() }
   ctx.clip('evenodd');
   // v2.12.1 (사용자 261218 "호가 아직도 가이드라인 자름"): a line that would cross the arc strip goes round its nearer tip instead of vanishing under it
-  const inSC = (x, y, m = 6) => { if (!SC) return false; const dx = x - SC.ox, dy = y - SC.oy, r = Math.hypot(dx, dy); if (r < SC.r0 - m || r > SC.r1 + m) return false; let a = Math.atan2(dy, dx); if (a < -Math.PI / 2) a += Math.PI * 2; const mg = m / Math.max(r, 1); return a > SC.a0 - mg && a < SC.a1 + mg };
+  const inSC = (x, y, m = 12) => { if (!SC) return false; const dx = x - SC.ox, dy = y - SC.oy, r = Math.hypot(dx, dy); if (r < SC.r0 - m || r > SC.r1 + m) return false; let a = Math.atan2(dy, dx); if (a < -Math.PI / 2) a += Math.PI * 2; const mg = m / Math.max(r, 1); return a > SC.a0 - mg && a < SC.a1 + mg };
   const cut = (x0, y0, x1, y1) => { for (let i = 1; i < 48; i++) { const t = i / 48; if (inSC(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return true } return false };
   const polar = (a, r) => [SC.ox + r * Math.cos(a), SC.oy + r * Math.sin(a)];
-  const route = (x1, y1) => { // waypoints from the start to (x1, y1) round the arc, or null for a straight run
-    if (!SC || !cut(ax, ay, x1, y1)) return null; const rO = SC.r1 + 16, ga = Math.atan2(y1 - SC.oy, x1 - SC.ox), gr = Math.hypot(x1 - SC.ox, y1 - SC.oy);
+  const route = (x1, y1, force) => { // waypoints from the start to (x1, y1) round the arc, or null for a straight run
+    if (!SC || !force && !cut(ax, ay, x1, y1)) return null; const rO = SC.r1 + 16, ga = Math.atan2(y1 - SC.oy, x1 - SC.ox), gr = Math.hypot(x1 - SC.ox, y1 - SC.oy);
     let best = null;
     for (const side of [1, -1]) { // 1 = left tip (a1), -1 = right tip (a0)
       const tip = side > 0 ? SC.a1 + .12 : SC.a0 - .12, rIn = gr < SC.r0 ? SC.r0 - 16 : rO, P = [polar(tip, (SC.r0 + SC.r1) / 2)];
@@ -296,12 +296,15 @@ export function drawEnvGuide(now) {
   ctx.globalAlpha = k; ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
   for (const g of ENV.gems) {
     if (!isFinite(g.cx)) continue; const dx = g.cx - ax, dy = g.cy - ay, d = Math.hypot(dx, dy), rr = (g.r || 8) + 5; if (d < rr + 4) continue;
-    const W = route(g.cx, g.cy);
+    // v2.12.6 (사용자 261218 "아직도 잘린다"): the bent line itself is tested along its length, not only the straight chord
+    const ex0 = g.cx - dx / d * rr, ey0 = g.cy - dy / d * rr, mx0 = (ax + ex0) / 2, my0 = (ay + ey0) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18);
+    let curveHit = false; for (let i = 1; i < 64 && !curveHit; i++) { const t = i / 64, u = 1 - t; curveHit = inSC(u * u * ax + 2 * u * t * mx0 + t * t * ex0, u * u * ay + 2 * u * t * my0 + t * t * ey0) }
+    const W = curveHit && cut(ax, ay, ex0, ey0) ? route(g.cx, g.cy, true) : null; // a straight chord that clears the arc beats a detour
     ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]); ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(ax, ay);
     if (W) { const [lx0, ly0] = W[W.length - 1], qx = g.cx - lx0, qy = g.cy - ly0, qd = Math.hypot(qx, qy) || 1; W.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(g.cx - qx / qd * rr, g.cy - qy / qd * rr) }
-    else { const ex = g.cx - dx / d * rr, ey = g.cy - dy / d * rr, mx = (ax + ex) / 2, my = (ay + ey) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18), cv2 = cut(ax, ay, mx, my) || cut(mx, my, ex, ey);
-      if (cv2) ctx.lineTo(ex, ey); else ctx.quadraticCurveTo(mx, my, ex, ey) }
+    else if (curveHit && !cut(ax, ay, ex0, ey0)) ctx.lineTo(ex0, ey0); // no way round: the straight chord, which clears the arc
+    else ctx.quadraticCurveTo(mx0, my0, ex0, ey0);
     ctx.stroke(); ctx.setLineDash([]);
     ctx.globalAlpha = k; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(g.cx, g.cy, rr, 0, Math.PI * 2); ctx.stroke();
     // the name goes on the side away from the globe, else the other side, else it is left out (never half under a panel)
