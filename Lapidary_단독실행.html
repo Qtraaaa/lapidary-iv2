@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.12.0 (④ 다음에 ⑤ 기록 데이터 화면: 지구가 비켜나고 보석별 시트·26종 비교 표 | v2.11.13 = ③ 제목 '생기는 환경'으로 줄여 탭 한 줄 | v2.11.12 = ③ 가이드 선은 지구 아래 호 모양대로만 비켜 감 | v2.11.11 = 읽는 법 줄과 범례를 오른쪽 위 i 하나로, 누르거나 올릴 때만 | v2.11.10 = 긴 탭 이름은 두 줄로 | v2.11.9 = 왼쪽 아래 탭도 장 제목 그대로 2×2 · 넓은 화면에서 궤도를 위 안내 줄 아래로: 보석이 안내 줄에 가리지 않게 | v2.11.8 = 위 안내 줄의 다음 장을 '② 이름이 가리킨 색' 식으로 · ‹ 버튼 가운데 정렬 | v2.11.7 = 카드 이름표 칸 5.4 → 8.4rem: 긴 이름표가 막대에 겹치던 것 | v2.11.6 = ③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.12.1 (③ 가이드 선은 지구 아래 호를 돌아서 감, 보석 이름끼리·다른 보석과 안 겹치게 자리 찾기 | v2.12.0 = ④ 다음에 ⑤ 기록 데이터 화면: 지구가 비켜나고 보석별 시트·26종 비교 표 | v2.11.13 = ③ 제목 '생기는 환경'으로 줄여 탭 한 줄 | v2.11.12 = ③ 가이드 선은 지구 아래 호 모양대로만 비켜 감 | v2.11.11 = 읽는 법 줄과 범례를 오른쪽 위 i 하나로, 누르거나 올릴 때만 | v2.11.10 = 긴 탭 이름은 두 줄로 | v2.11.9 = 왼쪽 아래 탭도 장 제목 그대로 2×2 · 넓은 화면에서 궤도를 위 안내 줄 아래로: 보석이 안내 줄에 가리지 않게 | v2.11.8 = 위 안내 줄의 다음 장을 '② 이름이 가리킨 색' 식으로 · ‹ 버튼 가운데 정렬 | v2.11.7 = 카드 이름표 칸 5.4 → 8.4rem: 긴 이름표가 막대에 겹치던 것 | v2.11.6 = ③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1991,23 +1991,54 @@ function drawEnvGuide(now) {
   T.L.querySelectorAll('.sk, .sl, .ss').forEach(e => hole(e)); hole(T.sh, 3);
   if (!T.R.classList.contains('gone')) T.R.querySelectorAll('.lb, .tlv, .sites').forEach(e => hole(e));
   // v2.11.12 (사용자 261218 "가이드라인 잘림"): the arc strip is cut out by its own ring sector, not its whole bounding box
-  const sv = T.sb.querySelector('.core');
+  const sv = T.sb.querySelector('.core'); let SC = null;
   if (A && sv && !T.B.classList.contains('gone')) { const q = sv.getBoundingClientRect(), ox = q.left - cr.left + A.cx, oy = q.top - cr.top + A.cy, a0 = Math.PI / 2 - A.half - .02, a1 = Math.PI / 2 + A.half + .02, r0 = A.Ri - 4, r1 = A.Rc + 18;
+    SC = { ox, oy, a0, a1, r0, r1 };
     ctx.moveTo(ox + r1 * Math.cos(a0), oy + r1 * Math.sin(a0)); ctx.arc(ox, oy, r1, a0, a1); ctx.lineTo(ox + r0 * Math.cos(a1), oy + r0 * Math.sin(a1)); ctx.arc(ox, oy, r0, a1, a0, true); ctx.closePath() }
   ctx.clip('evenodd');
+  // v2.12.1 (사용자 261218 "호가 아직도 가이드라인 자름"): a line that would cross the arc strip goes round its nearer tip instead of vanishing under it
+  const inSC = (x, y, m = 6) => { if (!SC) return false; const dx = x - SC.ox, dy = y - SC.oy, r = Math.hypot(dx, dy); if (r < SC.r0 - m || r > SC.r1 + m) return false; let a = Math.atan2(dy, dx); if (a < -Math.PI / 2) a += Math.PI * 2; const mg = m / Math.max(r, 1); return a > SC.a0 - mg && a < SC.a1 + mg };
+  const cut = (x0, y0, x1, y1) => { for (let i = 1; i < 48; i++) { const t = i / 48; if (inSC(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return true } return false };
+  const polar = (a, r) => [SC.ox + r * Math.cos(a), SC.oy + r * Math.sin(a)];
+  const route = (x1, y1) => { // waypoints from the start to (x1, y1) round the arc, or null for a straight run
+    if (!SC || !cut(ax, ay, x1, y1)) return null; const rO = SC.r1 + 16, ga = Math.atan2(y1 - SC.oy, x1 - SC.ox), gr = Math.hypot(x1 - SC.ox, y1 - SC.oy);
+    let best = null;
+    for (const side of [1, -1]) { // 1 = left tip (a1), -1 = right tip (a0)
+      const tip = side > 0 ? SC.a1 + .12 : SC.a0 - .12, rIn = gr < SC.r0 ? SC.r0 - 16 : rO, P = [polar(tip, (SC.r0 + SC.r1) / 2)];
+      let a = tip, ok = false;
+      for (let i = 0; i < 40; i++) { const [px, py] = polar(a, rIn); if (i) P.push([px, py]); if (!cut(px, py, x1, y1)) { ok = true; break } a -= side * .1 }
+      if (!ok) continue; let ln = 0, px = ax, py = ay, bad = false;
+      for (const [qx, qy] of P) { if (cut(px, py, qx, qy)) bad = true; ln += Math.hypot(qx - px, qy - py); px = qx; py = qy }
+      ln += Math.hypot(x1 - px, y1 - py); if (bad) ln += 1e4; if (!best || ln < best.ln) best = { P, ln };
+    }
+    return best ? best.P : null;
+  };
+  // the names keep clear of the panels, of every circled gem and of the names already set
+  const LB = [], OB = GEMS.filter(g => isFinite(g.cx)).map(g => [g.cx, g.cy, (g.r || 8) + (ENV.gems.includes(g) ? 7 : 3)]);
+  const free = (x, y, w, h) => !hit(x, y, w, h) && !LB.some(([a, b, c, d]) => x < a + c + 3 && x + w + 3 > a && y < b + d + 2 && y + h + 2 > b) && !OB.some(([cx, cy, r]) => Math.hypot(Math.max(x - cx, 0, cx - x - w), Math.max(y - cy, 0, cy - y - h)) < r) && !inSC(x + w / 2, y + h / 2, 0) && x > 2 && y > 2 && x + w < cr.width - 2 && y + h < cr.height - 2;
   ctx.globalAlpha = k; ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
   for (const g of ENV.gems) {
     if (!isFinite(g.cx)) continue; const dx = g.cx - ax, dy = g.cy - ay, d = Math.hypot(dx, dy), rr = (g.r || 8) + 5; if (d < rr + 4) continue;
-    const ex = g.cx - dx / d * rr, ey = g.cy - dy / d * rr, mx = (ax + ex) / 2, my = (ay + ey) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18);
-    ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke(); ctx.setLineDash([]);
+    const W = route(g.cx, g.cy);
+    ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]); ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(ax, ay);
+    if (W) { const [lx0, ly0] = W[W.length - 1], qx = g.cx - lx0, qy = g.cy - ly0, qd = Math.hypot(qx, qy) || 1; W.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(g.cx - qx / qd * rr, g.cy - qy / qd * rr) }
+    else { const ex = g.cx - dx / d * rr, ey = g.cy - dy / d * rr, mx = (ax + ex) / 2, my = (ay + ey) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18), cv2 = cut(ax, ay, mx, my) || cut(mx, my, ex, ey);
+      if (cv2) ctx.lineTo(ex, ey); else ctx.quadraticCurveTo(mx, my, ex, ey) }
+    ctx.stroke(); ctx.setLineDash([]);
     ctx.globalAlpha = k; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(g.cx, g.cy, rr, 0, Math.PI * 2); ctx.stroke();
     // the name goes on the side away from the globe, else the other side, else it is left out (never half under a panel)
     ctx.font = '700 13px "Noto Sans KR",sans-serif'; ctx.textBaseline = 'middle'; const tw = ctx.measureText(g.ko).width;
-    let left = g.cx < L.gx; const fits = lf => !hit(lf ? g.cx - rr - 6 - tw : g.cx + rr + 6, g.cy - 9, tw, 18);
-    if (!fits(left)) { if (fits(!left)) left = !left; else continue }
-    const lx = g.cx + (left ? -(rr + 6) : rr + 6); ctx.textAlign = left ? 'right' : 'left';
-    ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(14,14,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(g.ko, lx, g.cy); ctx.fillStyle = '#f3f2ee'; ctx.fillText(g.ko, lx, g.cy);
+    // v2.12.1 (사용자 261218 "요소끼리 겹치지 않게, 아니면 텍스트를 밖으로"): beside, then above / below, then pushed further out on a short leader
+    const out = g.cx < L.gx ? -1 : 1, o = rr + 6, C = [];
+    for (const s2 of [out, -out]) C.push([s2 > 0 ? g.cx + o : g.cx - o - tw, g.cy - 9]);
+    C.push([g.cx - tw / 2, g.cy - o - 18], [g.cx - tw / 2, g.cy + o]);
+    for (const step of [22, 44, 66]) for (const dy2 of [0, -20, 20]) C.push([out > 0 ? g.cx + o + step : g.cx - o - step - tw, g.cy - 9 + dy2]);
+    const pos = C.find(([x, y]) => free(x, y, tw, 18)); if (!pos) continue;
+    const [tx, ty] = pos; LB.push([tx, ty, tw, 18]);
+    const near = Math.hypot(Math.max(tx - g.cx, 0, g.cx - tx - tw), Math.max(ty - g.cy, 0, g.cy - ty - 18)) > o + 8;
+    if (near) { const lx2 = tx + tw / 2 < g.cx ? tx + tw + 2 : tx - 2; ctx.globalAlpha = .6 * k; ctx.lineWidth = 1; ctx.beginPath(); const a2 = Math.atan2(ty + 9 - g.cy, lx2 - g.cx); ctx.moveTo(g.cx + Math.cos(a2) * rr, g.cy + Math.sin(a2) * rr); ctx.lineTo(lx2, ty + 9); ctx.stroke(); ctx.globalAlpha = k }
+    ctx.textAlign = 'left'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(14,14,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(g.ko, tx, ty + 9); ctx.fillStyle = '#f3f2ee'; ctx.fillText(g.ko, tx, ty + 9);
   }
   ctx.restore(); return k < 1;
 }
