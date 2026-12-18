@@ -1,10 +1,10 @@
 // Site pins (v2.4.0): once zoomed in past the gems, the main sites of each lit gem sit on the globe as pins (lit gems only since v2.4.1)
 // dot = mine-level coordinate, wide faint disc = town / field / region (approximate; no km radius in the data, so none drawn)
 // every pin has a leader line out to a label (site + gem) in a column just outside the globe, left or right by side
-import { PIN } from './config.js?v=2138';
-import { GEMS, SITES } from './data.js?v=2138';
-import { V, L, S, ctx } from './state.js?v=2138';
-import { rot } from './projection.js?v=2138';
+import { PIN } from './config.js?v=2139';
+import { GEMS, SITES } from './data.js?v=2139';
+import { V, L, S, ctx } from './state.js?v=2139';
+import { rot } from './projection.js?v=2139';
 
 // v2.8.0: in story ④ the pins show at any zoom (the stage keeps the globe near 100%)
 export const pinVis = () => S.pinGrp ? 1 : Math.max(0, Math.min(1, (V.z - PIN.Z0) / (PIN.Z1 - PIN.Z0)));

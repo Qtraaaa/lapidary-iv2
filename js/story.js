@@ -10,14 +10,14 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2138';
-import { STORY, SITES, GEMS } from './data.js?v=2138';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2138';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2138';
-import { markLayer } from './shards.js?v=2138';
-import { flyTo } from './view.js?v=2138';
-import { kick } from './main.js?v=2138';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2138';
+import { TALE, TR, RING } from './config.js?v=2139';
+import { STORY, SITES, GEMS } from './data.js?v=2139';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2139';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2139';
+import { markLayer } from './shards.js?v=2139';
+import { flyTo } from './view.js?v=2139';
+import { kick } from './main.js?v=2139';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2139';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -403,32 +403,17 @@ const arcLine = (u0, u1, r) => `M${aP(r, aT(u0))}A${r.toFixed(2)} ${r.toFixed(2)
 // one band: along the strip from y to y + h (0–ZH), across from x to x + w (0–60); a hair longer so neighbours meet without seams
 const rect = (y, h, f, x = 0, w = 60) => `<path d="${sector(Math.max(0, y / ZH), Math.min(1, (y + h + .6) / ZH), A.Rin + A.th * x / 60, A.Rin + A.th * (x + w) / 60)}" fill="${f}"/>`;
 const dictsOf = d => d.c.er.slice().sort((p, q) => q[0] - p[0]);
+// v2.13.5 (사용자 261218 "색상이 메인인데 반 이상이 회색이면 띄우는 의미가 없음 · 반원까지 확장해 색의 바리에이션을"): the arc shows in ② only and
+// holds only colour — the 2010 survey and the old dictionaries share the whole arc (no dictionary → the survey takes it all); ①/③ sections are gone
 function coreSvg(d, g) {
-  A = arcGeo(); const Y = k => Z[k].map(v => v * ZH); let h = '';
-  // ② survey: the gem's own colour cells as short laminae, three to a row (grey placeholders = no colour sample yet, as on the disc)
-  { const [a, b] = Y('s'), cs = g.cells.map(c => c.c), st = Math.max(1, Math.ceil(cs.length / 150)), pick = cs.filter((_, i) => i % st === 0), n = pick.length, rows = Math.ceil(n / 3), hh = (b - a) / rows;
+  A = arcGeo(); const er = dictsOf(d), ZC = er.length ? { s: [0, .5], d: [.5, 1] } : { s: [0, 1], d: [1, 1] }, Y = k => ZC[k].map(v => v * ZH); let h = '';
+  { const [a, b] = Y('s'), cs = g.cells.map(c => c.c), st = Math.max(1, Math.ceil(cs.length / 240)), pick = cs.filter((_, i) => i % st === 0), n = pick.length, rows = Math.ceil(n / 3), hh = (b - a) / rows;
     h += `<g data-c="c" data-s="5">${pick.map((c, i) => rect(a + Math.floor(i / 3) * hh, hh, c, (i % 3) * 20, 20.6)).join('')}</g>` }
-  // ② old dictionaries, youngest on top, each dictionary's colour names as thin bands
-  { const [a, b] = Y('d'), er = dictsOf(d), sh = (b - a) / Math.max(1, er.length);
-    h += er.length ? er.map((e, i) => { const y0 = a + i * sh, bh = sh / e[2].length; return `<g data-c="c" data-s="${EYRS.indexOf(e[0])}">${e[2].map((c, j) => rect(y0 + j * bh, bh, c[1])).join('')}</g>` }).join('')
-      : `<g data-c="c">${rect(a, b - a, '#1b1b1c')}</g>` }
-  // ① the name chain, latest on top
-  { const [a, b] = Y('n'), ch = d.n.ch.slice().reverse(), bh = (b - a) / Math.max(1, ch.length); h += `<g data-c="n">${ch.map((_, j) => rect(a + j * bh, bh, PAPER[j % PAPER.length])).join('')}</g>` }
-  // ① the land in the name: no record = a gap in the core
-  { const [a, b] = Y('v'), pl = d.n.pl; if (!pl || pl.rec > 0) h += `<g data-c="n">${rect(a, b - a, '#1d1d1f')}</g>` }
-  // ③ the land (the name-land stratum is drawn at least 5/1000 tall so a tiny share still shows, e.g. 투어말린 스리랑카 0.15%)
-  { const S = strata(g, d), [a, b] = Y('l');
-    if (!S.tot) h += `<g data-c="l">${rect(a, b - a, '#1b1b1c')}</g>`;
-    else { h += `<g data-c="l">${S.out.map((o, j) => rect(o.y0, o.y1 - o.y0, o.k < 0 ? '#252527' : ROCK[j % ROCK.length])).join('')}</g>`;
-      const p = S.out[S.pi]; if (p) h += `<g data-c="n l">${rect(p.y0, Math.max(p.y1 - p.y0, 5), PAPER[0])}</g>` } }
-  // v2.10.9: press areas = the sections' sectors (a line inside the arc marks the open chapter); captions follow an arc outside the strip
-  const hit = (go, a, b, t) => `<g class="hb" data-go="${go}" tabindex="0" role="button" aria-label="${t}"><path class="hz" d="${sector(a, b, A.Ri - 6, A.Rin + A.th + 4)}"/><path class="ind" d="${arcLine(a + .004, b - .004, A.Ri)}"/></g>`;
-  // captions stay level (not bent along the arc), centred under each section just outside the strip
-  const cap = (a, b, c, t) => { const q = aT((a + b) / 2), x = A.cx + A.Rc * Math.cos(q), y = A.cy + A.Rc * Math.sin(q); return `<text data-c="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${t}</text>` };
+  if (er.length) { const [a, b] = Y('d'), sh = (b - a) / er.length;
+    h += er.map((e, i) => { const y0 = a + i * sh, bh = sh / e[2].length; return `<g data-c="c" data-s="${EYRS.indexOf(e[0])}">${e[2].map((c, j) => rect(y0 + j * bh, bh, c[1])).join('')}</g>` }).join('') }
+  const cap = (a, b, t) => { const q = aT((a + b) / 2), x = A.cx + A.Rc * Math.cos(q), y = A.cy + A.Rc * Math.sin(q); return `<text data-c="c" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${t}</text>` };
   return `<div class="cw" style="height:${A.H.toFixed(1)}px"><svg class="core" width="${A.W.toFixed(1)}" height="${A.H.toFixed(1)}" viewBox="0 0 ${A.W.toFixed(1)} ${A.H.toFixed(1)}">`
-    + h
-    + `<g class="hits">${hit(1, Z.s[0], Z.d[1], '② 색 장으로')}${hit(0, Z.n[0], Z.v[1], '① 이름 장으로')}${hit(2, Z.l[0], Z.l[1], '③ 땅 장으로')}</g>`
-    + `<g class="cap">${cap(...Z.s, 'c', '설문 색')}${cap(...Z.d, 'c', '옛 색 사전')}${cap(Z.n[0], Z.v[1], 'n', '이름')}${cap(...Z.l, 'l', '땅 · 나라별 기록')}</g></svg></div>`;
+    + h + `<g class="cap">${cap(...ZC.s, '2010 설문 색')}${er.length ? cap(...ZC.d, `옛 색 사전 ${er.length}권`) : ''}</g></svg></div>`;
 }
 // labels: [y (0–1 of the core), html, data-s]; v2.10.0: a plain list in the core's order (top → bottom), y kept only for that order
 const lab = (y, html, cls = '', s = null) => `<div class="lb ${cls}" data-y="${y.toFixed(4)}"${s === null ? '' : ` data-s="${s}"`}>${html}</div>`;
