@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.11.1 (v2.11.0 + 이용 방법은 위 가운데 따로 · 데이터 설명은 오른쪽 아래 '데이터 · 출처'에만, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.11.2 (v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -196,7 +196,12 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* v2.10.10 ① right side: three groups with a heading each */
 .lb.g{display:flex;flex-direction:column;gap:.35rem;padding-top:.7rem;border-top:1px solid var(--line);min-width:15rem}
 .lb.g:first-child{border-top:0;padding-top:0}
-.lb .lh{margin:0;font-size:.68rem;color:var(--dim);letter-spacing:.02em}
+/* v2.11.2 one line under each card title: what the numbers are */
+.cd{margin:.15rem 0 .55rem;font-size:.7rem;line-height:1.4;color:var(--mute);max-width:22rem}
+.lb .lh,.tlv .lh,.sites .lh{margin:0;font-size:.72rem;color:var(--mute);letter-spacing:.01em;line-height:1.4}
+.lb.g0{white-space:normal;max-width:19rem;padding-bottom:.2rem;border-bottom:1px solid var(--line)}
+.tlv .lh{position:absolute;top:0;left:0;right:0}
+.tlv .ax{top:2.8rem}
 .lb.g p{margin:0}
 .nch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem}
 .nch li b{font-size:1rem;font-weight:400;color:var(--mute)}
@@ -1381,17 +1386,17 @@ const ctyOf = g => g.ctot ? g.cty.map((c, i) => `<span><s style="background:${TO
 let C = null, cardG = null;
 function buildCard() {
   // two halves in two corners (v2.6.0): the name's colour bottom-left, the recorded ground bottom-right, across the globe
-  info.innerHTML = `<section class="cn"><h3>이름의 색</h3><div class="hd"><canvas aria-hidden="true"></canvas><div><b></b><div class="tags"></div></div></div></section>`;
-  const cn = info.firstChild, r0 = mkRow(cn, '설문 응답'); cn.insertAdjacentHTML('beforeend', ticks);
+  info.innerHTML = `<section class="cn"><h3>이름의 색</h3><p class="cd">2010년 색 설문에서 사람들이 이 보석 이름에 고른 색으로 깎은 원판</p><div class="hd"><canvas aria-hidden="true"></canvas><div><b></b><div class="tags"></div></div></div></section>`;
+  const cn = info.firstChild, r0 = mkRow(cn, '설문에서 고른 색'); cn.insertAdjacentHTML('beforeend', ticks);
   // v2.7.0: data-e = the story chapter(s) a part belongs to; while a chapter is open the other parts step back (CSS body[data-ch])
   r0.k.parentNode.dataset.e = 'c'; cn.lastElementChild.dataset.e = 'c';
-  land.innerHTML = `<section class="cg"><h3>기록된 땅 · <span class="gn"></span></h3></section>`;
-  const cg = land.firstChild, r1 = mkRow(cg, '기록 좌표'), r2 = mkRow(cg, '색이 든 면'), r3 = mkRow(cg, '기록 닿은 단위');
+  land.innerHTML = `<section class="cg"><h3>기록된 땅 · <span class="gn"></span></h3><p class="cd">Mindat에 이 광물이 보고된 산지와, 그 산지가 든 지질도의 면</p></section>`;
+  const cg = land.firstChild, r1 = mkRow(cg, '산지 기록'), r2 = mkRow(cg, '파편이 앉은 면'), r3 = mkRow(cg, '기록 닿은 지질 단위');
   r1.k.parentNode.dataset.e = 'r'; r2.k.parentNode.dataset.e = 'l'; r3.k.parentNode.dataset.e = 'l';
   cg.insertAdjacentHTML('beforeend', ticks.replace('class="ticks"', 'class="ticks" data-e="l r"')
-    + `<div class="sub" data-e="r"><div class="k"><span>기록 많은 나라</span><b>-</b></div><div class="cs" aria-hidden="true"><i></i><i></i><i></i></div><div class="cl"></div></div>`
-    + `<div class="pair kr" data-e="r"><span class="k">한반도</span><span class="v">-</span></div>`
-    + `<div class="pair nb" data-e="l"><span class="k">같은 땅</span><div class="nr"></div></div>`);
+    + `<div class="sub" data-e="r"><div class="k"><span>산지 기록이 많은 나라</span><b>-</b></div><div class="cs" aria-hidden="true"><i></i><i></i><i></i></div><div class="cl"></div></div>`
+    + `<div class="pair kr" data-e="r"><span class="k">한반도 산지 기록</span><span class="v">-</span></div>`
+    + `<div class="pair nb" data-e="l"><span class="k">같은 면의 보석</span><div class="nr"></div></div>`);
   C = { cv: cn.querySelector('canvas'), nm: cn.querySelector('.hd b'), tags: cn.querySelector('.tags'), r0, r1, r2, r3, gn: cg.querySelector('.gn'),
     ct: cg.querySelector('.sub .k b'), seg: [...cg.querySelectorAll('.cs i')], cl: cg.querySelector('.cl'), kr: cg.querySelector('.kr .v'), nr: cg.querySelector('.nr') };
   C.seg.forEach((e, i) => { e.style.background = TONE[i]; e.style.width = '0%' });
@@ -1401,7 +1406,7 @@ function show(g) {
   const fc = (g.F.length || g.S.length), mix = g.rep;
   setText(C.nm, g.ko); setText(C.gn, g.ko); if (setHTML(C.tags, tagsOf(g))) stagger([...C.tags.children]);
   setRow(C.r0, g.n, '#8d8b88');
-  setRow(C.r1, g.recs, '#8d8b88'); setRow(C.r2, fc, mix, g.S.length && !g.F.length ? '색이 든 바다 면' : '색이 든 면'); setRow(C.r3, g.U.size ? g.U.size : null, mix);
+  setRow(C.r1, g.recs, '#8d8b88'); setRow(C.r2, fc, mix, g.S.length && !g.F.length ? '파편이 앉은 바다 면' : '파편이 앉은 면'); setRow(C.r3, g.U.size ? g.U.size : null, mix);
   num(C.ct, g.ctot || null, '전체 '); C.seg.forEach((e, i) => { const c = g.ctot && g.cty[i]; e.style.width = c ? (c[1] / g.ctot * 100).toFixed(2) + '%' : '0%' });
   if (setHTML(C.cl, ctyOf(g))) stagger([...C.cl.children]);
   num(C.kr, g.ctot ? g.kr : null);
@@ -1507,6 +1512,7 @@ function initHud() {
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
+const CHK = ['이름이 온 곳', '이름이 가리킨 색', '이 보석이 생기는 환경', '기록의 역사']; // v2.11.2 chapter kicker
 const CFW = { h: ['●', '높음'], m: ['◐', '중간'], l: ['○', '낮음'] };
 const DEG = Math.PI / 180, EYRS = [1814, 1912, 1930, 1941, 1948];
 let SG = null, CH = 0, T = null, eraRun = null, markT0 = 0, pinT0 = 0;
@@ -1873,9 +1879,11 @@ function coreSvg(d, g) {
 const lab = (y, html, cls = '', s = null) => `<div class="lb ${cls}" data-y="${y.toFixed(4)}"${s === null ? '' : ` data-s="${s}"`}>${html}</div>`;
 const mid = k => (Z[k][0] + Z[k][1]) / 2;
 function labC(d, g) {
-  let h = lab(mid('s'), `<b>2010 · xkcd 설문</b> <i>${g.n ? `${g.n.toLocaleString()} 응답` : '- · 임의 색(설문 없음)'}</i>`, '', 5);
+  // v2.11.2 (사용자 261218 "무슨 맥락의 숫자인지 설명이 없음"): a heading says what the list is
+  let h = lab(0, `<p class="lh">이 보석 이름이 어떤 색으로 불려 왔나 · 오래된 색 사전 5권과 2010년 색 설문</p>`, 'g0');
+  h += lab(mid('s'), `<b>2010 · xkcd 색 설문</b> <i>${g.n ? `'${esc(g.ko)}' 이름에 사람들이 고른 색 ${g.n.toLocaleString()}개` : '설문에 이 이름이 없어 임의 색'}</i>`, '', 5);
   const er = dictsOf(d), [a, b] = Z.d, sh = (b - a) / Math.max(1, er.length);
-  if (!er.length) h += lab(mid('d'), `<b>옛 색 사전</b> <i>${d.c.hs ? '5권에 없음' : '-'}</i>`);
+  if (!er.length) h += lab(mid('d'), `<b>옛 색 사전</b> <i>${d.c.hs ? '5권 어디에도 이 이름의 색이 없음' : '-'}</i>`);
   er.forEach((e, i) => { const nm = e[2].map(c => c[0]).filter((v, j, A) => A.indexOf(v) === j);
     h += lab(a + (i + .5) * sh, `<b>${e[0]} · ${esc(e[1])}</b> <i>${esc(nm.length > 2 ? `${nm[0]} 외 ${nm.length - 1}` : nm.join(' · '))}</i>`, '', EYRS.indexOf(e[0])) });
   return h;
@@ -1892,12 +1900,14 @@ function labN(d, g) {
   return h;
 }
 function labL(d, g) {
-  const S = strata(g, d); if (!S.tot) return lab(mid('l'), '<b>나라 기록 0</b>');
+  const S = strata(g, d); if (!S.tot) return lab(mid('l'), '<b>나라별 산지 기록 없음</b>');
   const at = o => (o.y0 + o.y1) / 2 / ZH, cs = S.out.filter(o => o.k >= 0), un = S.out.find(o => o.k < 0);
-  let h = (g.cty || []).map(([nm, v], i) => cs[i] ? lab(at(cs[i]), `<b>${esc(nm)}</b> <i>${v.toLocaleString()} · ${pctOf(v / S.tot)}</i>`) : '').join('');
-  const rest = cs.slice(3); if (rest.length) { const v = rest.reduce((s, o) => s + o.v, 0); h += lab((rest[0].y0 + rest[rest.length - 1].y1) / 2 / ZH, `<b>그 밖 ${rest.length}곳</b> <i>${v.toLocaleString()} · ${pctOf(v / S.tot)}</i>`) }
-  const pl = d.n.pl, p = S.out[S.pi]; if (p && S.pi >= 3) h += lab(at(p), `<b>${esc(pl.ko)}</b> <i>${p.v.toLocaleString()} · ${pctOf(p.v / S.tot)} · 이름 속 땅</i>`, 'p');
-  if (un) h += lab(at(un), `<b>나라 미상</b> <i>${un.v.toLocaleString()} · ${pctOf(un.v / S.tot)}</i>`);
+  // v2.11.2: a heading says what is counted (Mindat에 보고된 이 광물의 산지 기록, 나라별), rows say 건
+  let h = lab(0, `<p class="lh">${esc(g.ko)} 산지 기록이 많은 나라 · Mindat에 보고된 ${S.tot.toLocaleString()}건 중</p>`, 'g0');
+  h += (g.cty || []).map(([nm, v], i) => cs[i] ? lab(at(cs[i]), `<b>${esc(nm)}</b> <i>${v.toLocaleString()}건 · ${pctOf(v / S.tot)}</i>`) : '').join('');
+  const rest = cs.slice(3); if (rest.length) { const v = rest.reduce((s, o) => s + o.v, 0); h += lab((rest[0].y0 + rest[rest.length - 1].y1) / 2 / ZH, `<b>그 밖 ${rest.length}개 나라</b> <i>${v.toLocaleString()}건 · ${pctOf(v / S.tot)}</i>`) }
+  const pl = d.n.pl, p = S.out[S.pi]; if (p && S.pi >= 3) h += lab(at(p), `<b>${esc(pl.ko)}</b> <i>${p.v.toLocaleString()}건 · ${pctOf(p.v / S.tot)} · 이름 속 땅</i>`, 'p');
+  if (un) h += lab(at(un), `<b>나라를 알 수 없음</b> <i>${un.v.toLocaleString()}건 · ${pctOf(un.v / S.tot)}</i>`);
   return h;
 }
 // ④ time axis beside the core, top = now (as in the core), log of years before 2030: ancient centuries pressed together, recent decades spread out
@@ -1908,7 +1918,8 @@ function labR(d, g) {
   const ticks = tl.map(([y, c, ev, src]) => `<i class="${c}" data-y="${TX(y)}" style="top:${(TX(y) * 100).toFixed(2)}%" title="${esc(`${yTxt(y)} · ${ev} (${src}, 신뢰도 ${CFW[c][1]})`)}"><b>${yTxt(y)}</b></i>`).join('');
   const ps = sitesOf(g), grp = (k, name, list) => list.length ? `<div data-g="${k}"><i>${name} ${list.length}</i>${list.slice(0, 6).map(s => `<span>${esc(s.lab)}</span>`).join('')}${list.length > 6 ? `<span class="m">외 ${list.length - 6}곳</span>` : ''}</div>` : '';
   const sites = ps.length ? grp('old', '옛 산지', ps.filter(isOld)) + grp('now', '지금 · 미상', ps.filter(s => !isOld(s))) : '<div><i>산지 핀 -</i></div>';
-  return `<div class="tlv"><div class="ax">${grid}${ticks}</div></div><div class="sites">${sites}</div>`;
+  // v2.11.2: each column says what it is
+  return `<div class="tlv"><p class="lh">연표 · 눈금에 올리면 그해 사건</p><div class="ax">${grid}${ticks}</div></div><div class="sites"><p class="lh">산지 핀 · 크게 확대하면 지구 위에 보임</p>${sites}</div>`;
 }
 // year labels beside the ticks, pushed apart so they do not overlap (px, after the panel has its height)
 function tlLay() {
@@ -1927,7 +1938,8 @@ function paint() {
   if (!g) { T.coreKey = null; return }
   const c = CHS[CH][0], q = d ? d[c] : null;
   T.box.dataset.ch = c;
-  T.sk.innerHTML = `<b>${esc(g.ko)}</b> · ${CH + 1} ${CHS[CH][1]}`;
+  // v2.11.2 (사용자 261218 "'3 땅'은 문법에도 안 맞음"): the kicker names what the chapter is about, not a bare number + noun
+  T.sk.innerHTML = `<b>${esc(g.ko)}</b> · ${'①②③④'[CH]} ${CHK[CH]}`;
   T.sh.innerHTML = !d ? '<b>-</b>' : c === 'n' ? headN(d, g) : c === 'c' ? headC(d) : c === 'l' ? headL(d) : headR(d);
   // the core is built once per gem (so the sections fade between chapters); the labels change with the chapter
   let fresh = false;

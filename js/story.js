@@ -10,15 +10,16 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2112';
-import { STORY, SITES, GEMS } from './data.js?v=2112';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2112';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2112';
-import { markLayer } from './shards.js?v=2112';
-import { flyTo } from './view.js?v=2112';
-import { kick } from './main.js?v=2112';
+import { TALE, TR, RING } from './config.js?v=2114';
+import { STORY, SITES, GEMS } from './data.js?v=2114';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2114';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2114';
+import { markLayer } from './shards.js?v=2114';
+import { flyTo } from './view.js?v=2114';
+import { kick } from './main.js?v=2114';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
+const CHK = ['이름이 온 곳', '이름이 가리킨 색', '이 보석이 생기는 환경', '기록의 역사']; // v2.11.2 chapter kicker
 const CFW = { h: ['●', '높음'], m: ['◐', '중간'], l: ['○', '낮음'] };
 const DEG = Math.PI / 180, EYRS = [1814, 1912, 1930, 1941, 1948];
 let SG = null, CH = 0, T = null, eraRun = null, markT0 = 0, pinT0 = 0;
@@ -385,9 +386,11 @@ function coreSvg(d, g) {
 const lab = (y, html, cls = '', s = null) => `<div class="lb ${cls}" data-y="${y.toFixed(4)}"${s === null ? '' : ` data-s="${s}"`}>${html}</div>`;
 const mid = k => (Z[k][0] + Z[k][1]) / 2;
 function labC(d, g) {
-  let h = lab(mid('s'), `<b>2010 · xkcd 설문</b> <i>${g.n ? `${g.n.toLocaleString()} 응답` : '- · 임의 색(설문 없음)'}</i>`, '', 5);
+  // v2.11.2 (사용자 261218 "무슨 맥락의 숫자인지 설명이 없음"): a heading says what the list is
+  let h = lab(0, `<p class="lh">이 보석 이름이 어떤 색으로 불려 왔나 · 오래된 색 사전 5권과 2010년 색 설문</p>`, 'g0');
+  h += lab(mid('s'), `<b>2010 · xkcd 색 설문</b> <i>${g.n ? `'${esc(g.ko)}' 이름에 사람들이 고른 색 ${g.n.toLocaleString()}개` : '설문에 이 이름이 없어 임의 색'}</i>`, '', 5);
   const er = dictsOf(d), [a, b] = Z.d, sh = (b - a) / Math.max(1, er.length);
-  if (!er.length) h += lab(mid('d'), `<b>옛 색 사전</b> <i>${d.c.hs ? '5권에 없음' : '-'}</i>`);
+  if (!er.length) h += lab(mid('d'), `<b>옛 색 사전</b> <i>${d.c.hs ? '5권 어디에도 이 이름의 색이 없음' : '-'}</i>`);
   er.forEach((e, i) => { const nm = e[2].map(c => c[0]).filter((v, j, A) => A.indexOf(v) === j);
     h += lab(a + (i + .5) * sh, `<b>${e[0]} · ${esc(e[1])}</b> <i>${esc(nm.length > 2 ? `${nm[0]} 외 ${nm.length - 1}` : nm.join(' · '))}</i>`, '', EYRS.indexOf(e[0])) });
   return h;
@@ -404,12 +407,14 @@ function labN(d, g) {
   return h;
 }
 function labL(d, g) {
-  const S = strata(g, d); if (!S.tot) return lab(mid('l'), '<b>나라 기록 0</b>');
+  const S = strata(g, d); if (!S.tot) return lab(mid('l'), '<b>나라별 산지 기록 없음</b>');
   const at = o => (o.y0 + o.y1) / 2 / ZH, cs = S.out.filter(o => o.k >= 0), un = S.out.find(o => o.k < 0);
-  let h = (g.cty || []).map(([nm, v], i) => cs[i] ? lab(at(cs[i]), `<b>${esc(nm)}</b> <i>${v.toLocaleString()} · ${pctOf(v / S.tot)}</i>`) : '').join('');
-  const rest = cs.slice(3); if (rest.length) { const v = rest.reduce((s, o) => s + o.v, 0); h += lab((rest[0].y0 + rest[rest.length - 1].y1) / 2 / ZH, `<b>그 밖 ${rest.length}곳</b> <i>${v.toLocaleString()} · ${pctOf(v / S.tot)}</i>`) }
-  const pl = d.n.pl, p = S.out[S.pi]; if (p && S.pi >= 3) h += lab(at(p), `<b>${esc(pl.ko)}</b> <i>${p.v.toLocaleString()} · ${pctOf(p.v / S.tot)} · 이름 속 땅</i>`, 'p');
-  if (un) h += lab(at(un), `<b>나라 미상</b> <i>${un.v.toLocaleString()} · ${pctOf(un.v / S.tot)}</i>`);
+  // v2.11.2: a heading says what is counted (Mindat에 보고된 이 광물의 산지 기록, 나라별), rows say 건
+  let h = lab(0, `<p class="lh">${esc(g.ko)} 산지 기록이 많은 나라 · Mindat에 보고된 ${S.tot.toLocaleString()}건 중</p>`, 'g0');
+  h += (g.cty || []).map(([nm, v], i) => cs[i] ? lab(at(cs[i]), `<b>${esc(nm)}</b> <i>${v.toLocaleString()}건 · ${pctOf(v / S.tot)}</i>`) : '').join('');
+  const rest = cs.slice(3); if (rest.length) { const v = rest.reduce((s, o) => s + o.v, 0); h += lab((rest[0].y0 + rest[rest.length - 1].y1) / 2 / ZH, `<b>그 밖 ${rest.length}개 나라</b> <i>${v.toLocaleString()}건 · ${pctOf(v / S.tot)}</i>`) }
+  const pl = d.n.pl, p = S.out[S.pi]; if (p && S.pi >= 3) h += lab(at(p), `<b>${esc(pl.ko)}</b> <i>${p.v.toLocaleString()}건 · ${pctOf(p.v / S.tot)} · 이름 속 땅</i>`, 'p');
+  if (un) h += lab(at(un), `<b>나라를 알 수 없음</b> <i>${un.v.toLocaleString()}건 · ${pctOf(un.v / S.tot)}</i>`);
   return h;
 }
 // ④ time axis beside the core, top = now (as in the core), log of years before 2030: ancient centuries pressed together, recent decades spread out
@@ -420,7 +425,8 @@ function labR(d, g) {
   const ticks = tl.map(([y, c, ev, src]) => `<i class="${c}" data-y="${TX(y)}" style="top:${(TX(y) * 100).toFixed(2)}%" title="${esc(`${yTxt(y)} · ${ev} (${src}, 신뢰도 ${CFW[c][1]})`)}"><b>${yTxt(y)}</b></i>`).join('');
   const ps = sitesOf(g), grp = (k, name, list) => list.length ? `<div data-g="${k}"><i>${name} ${list.length}</i>${list.slice(0, 6).map(s => `<span>${esc(s.lab)}</span>`).join('')}${list.length > 6 ? `<span class="m">외 ${list.length - 6}곳</span>` : ''}</div>` : '';
   const sites = ps.length ? grp('old', '옛 산지', ps.filter(isOld)) + grp('now', '지금 · 미상', ps.filter(s => !isOld(s))) : '<div><i>산지 핀 -</i></div>';
-  return `<div class="tlv"><div class="ax">${grid}${ticks}</div></div><div class="sites">${sites}</div>`;
+  // v2.11.2: each column says what it is
+  return `<div class="tlv"><p class="lh">연표 · 눈금에 올리면 그해 사건</p><div class="ax">${grid}${ticks}</div></div><div class="sites"><p class="lh">산지 핀 · 크게 확대하면 지구 위에 보임</p>${sites}</div>`;
 }
 // year labels beside the ticks, pushed apart so they do not overlap (px, after the panel has its height)
 function tlLay() {
@@ -439,7 +445,8 @@ function paint() {
   if (!g) { T.coreKey = null; return }
   const c = CHS[CH][0], q = d ? d[c] : null;
   T.box.dataset.ch = c;
-  T.sk.innerHTML = `<b>${esc(g.ko)}</b> · ${CH + 1} ${CHS[CH][1]}`;
+  // v2.11.2 (사용자 261218 "'3 땅'은 문법에도 안 맞음"): the kicker names what the chapter is about, not a bare number + noun
+  T.sk.innerHTML = `<b>${esc(g.ko)}</b> · ${'①②③④'[CH]} ${CHK[CH]}`;
   T.sh.innerHTML = !d ? '<b>-</b>' : c === 'n' ? headN(d, g) : c === 'c' ? headC(d) : c === 'l' ? headL(d) : headR(d);
   // the core is built once per gem (so the sections fade between chapters); the labels change with the chapter
   let fresh = false;

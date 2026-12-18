@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.11.1 (v2.11.0 + 이용 방법은 위 가운데 따로 · 데이터 설명은 오른쪽 아래 '데이터 · 출처'에만, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.11.2 (v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -196,7 +196,12 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* v2.10.10 ① right side: three groups with a heading each */
 .lb.g{display:flex;flex-direction:column;gap:.35rem;padding-top:.7rem;border-top:1px solid var(--line);min-width:15rem}
 .lb.g:first-child{border-top:0;padding-top:0}
-.lb .lh{margin:0;font-size:.68rem;color:var(--dim);letter-spacing:.02em}
+/* v2.11.2 one line under each card title: what the numbers are */
+.cd{margin:.15rem 0 .55rem;font-size:.7rem;line-height:1.4;color:var(--mute);max-width:22rem}
+.lb .lh,.tlv .lh,.sites .lh{margin:0;font-size:.72rem;color:var(--mute);letter-spacing:.01em;line-height:1.4}
+.lb.g0{white-space:normal;max-width:19rem;padding-bottom:.2rem;border-bottom:1px solid var(--line)}
+.tlv .lh{position:absolute;top:0;left:0;right:0}
+.tlv .ax{top:2.8rem}
 .lb.g p{margin:0}
 .nch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem}
 .nch li b{font-size:1rem;font-weight:400;color:var(--mute)}
@@ -398,4 +403,4 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
     </dl>
   </div>
 </div>
-<script type="module" src="js/main.js?v=2112"></script>
+<script type="module" src="js/main.js?v=2114"></script>

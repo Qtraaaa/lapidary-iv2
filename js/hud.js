@@ -1,12 +1,12 @@
 // HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
-import { CARD_MAX, TR } from './config.js?v=2112';
-import { GEMS } from './data.js?v=2112';
-import { V, S, reduce } from './state.js?v=2112';
-import { ease } from './projection.js?v=2112';
-import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2112';
-import { startFlash } from './flash.js?v=2112';
-import { kick, refresh } from './main.js?v=2112';
-import { storyOn, storyOff, storyCard } from './story.js?v=2112';
+import { CARD_MAX, TR } from './config.js?v=2114';
+import { GEMS } from './data.js?v=2114';
+import { V, S, reduce } from './state.js?v=2114';
+import { ease } from './projection.js?v=2114';
+import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2114';
+import { startFlash } from './flash.js?v=2114';
+import { kick, refresh } from './main.js?v=2114';
+import { storyOn, storyOff, storyCard } from './story.js?v=2114';
 
 const info = document.getElementById('info'), land = document.getElementById('land'), tg = document.getElementById('toggles');
 
@@ -61,17 +61,17 @@ const ctyOf = g => g.ctot ? g.cty.map((c, i) => `<span><s style="background:${TO
 let C = null, cardG = null;
 function buildCard() {
   // two halves in two corners (v2.6.0): the name's colour bottom-left, the recorded ground bottom-right, across the globe
-  info.innerHTML = `<section class="cn"><h3>이름의 색</h3><div class="hd"><canvas aria-hidden="true"></canvas><div><b></b><div class="tags"></div></div></div></section>`;
-  const cn = info.firstChild, r0 = mkRow(cn, '설문 응답'); cn.insertAdjacentHTML('beforeend', ticks);
+  info.innerHTML = `<section class="cn"><h3>이름의 색</h3><p class="cd">2010년 색 설문에서 사람들이 이 보석 이름에 고른 색으로 깎은 원판</p><div class="hd"><canvas aria-hidden="true"></canvas><div><b></b><div class="tags"></div></div></div></section>`;
+  const cn = info.firstChild, r0 = mkRow(cn, '설문에서 고른 색'); cn.insertAdjacentHTML('beforeend', ticks);
   // v2.7.0: data-e = the story chapter(s) a part belongs to; while a chapter is open the other parts step back (CSS body[data-ch])
   r0.k.parentNode.dataset.e = 'c'; cn.lastElementChild.dataset.e = 'c';
-  land.innerHTML = `<section class="cg"><h3>기록된 땅 · <span class="gn"></span></h3></section>`;
-  const cg = land.firstChild, r1 = mkRow(cg, '기록 좌표'), r2 = mkRow(cg, '색이 든 면'), r3 = mkRow(cg, '기록 닿은 단위');
+  land.innerHTML = `<section class="cg"><h3>기록된 땅 · <span class="gn"></span></h3><p class="cd">Mindat에 이 광물이 보고된 산지와, 그 산지가 든 지질도의 면</p></section>`;
+  const cg = land.firstChild, r1 = mkRow(cg, '산지 기록'), r2 = mkRow(cg, '파편이 앉은 면'), r3 = mkRow(cg, '기록 닿은 지질 단위');
   r1.k.parentNode.dataset.e = 'r'; r2.k.parentNode.dataset.e = 'l'; r3.k.parentNode.dataset.e = 'l';
   cg.insertAdjacentHTML('beforeend', ticks.replace('class="ticks"', 'class="ticks" data-e="l r"')
-    + `<div class="sub" data-e="r"><div class="k"><span>기록 많은 나라</span><b>-</b></div><div class="cs" aria-hidden="true"><i></i><i></i><i></i></div><div class="cl"></div></div>`
-    + `<div class="pair kr" data-e="r"><span class="k">한반도</span><span class="v">-</span></div>`
-    + `<div class="pair nb" data-e="l"><span class="k">같은 땅</span><div class="nr"></div></div>`);
+    + `<div class="sub" data-e="r"><div class="k"><span>산지 기록이 많은 나라</span><b>-</b></div><div class="cs" aria-hidden="true"><i></i><i></i><i></i></div><div class="cl"></div></div>`
+    + `<div class="pair kr" data-e="r"><span class="k">한반도 산지 기록</span><span class="v">-</span></div>`
+    + `<div class="pair nb" data-e="l"><span class="k">같은 면의 보석</span><div class="nr"></div></div>`);
   C = { cv: cn.querySelector('canvas'), nm: cn.querySelector('.hd b'), tags: cn.querySelector('.tags'), r0, r1, r2, r3, gn: cg.querySelector('.gn'),
     ct: cg.querySelector('.sub .k b'), seg: [...cg.querySelectorAll('.cs i')], cl: cg.querySelector('.cl'), kr: cg.querySelector('.kr .v'), nr: cg.querySelector('.nr') };
   C.seg.forEach((e, i) => { e.style.background = TONE[i]; e.style.width = '0%' });
@@ -81,7 +81,7 @@ export function show(g) {
   const fc = (g.F.length || g.S.length), mix = g.rep;
   setText(C.nm, g.ko); setText(C.gn, g.ko); if (setHTML(C.tags, tagsOf(g))) stagger([...C.tags.children]);
   setRow(C.r0, g.n, '#8d8b88');
-  setRow(C.r1, g.recs, '#8d8b88'); setRow(C.r2, fc, mix, g.S.length && !g.F.length ? '색이 든 바다 면' : '색이 든 면'); setRow(C.r3, g.U.size ? g.U.size : null, mix);
+  setRow(C.r1, g.recs, '#8d8b88'); setRow(C.r2, fc, mix, g.S.length && !g.F.length ? '파편이 앉은 바다 면' : '파편이 앉은 면'); setRow(C.r3, g.U.size ? g.U.size : null, mix);
   num(C.ct, g.ctot || null, '전체 '); C.seg.forEach((e, i) => { const c = g.ctot && g.cty[i]; e.style.width = c ? (c[1] / g.ctot * 100).toFixed(2) + '%' : '0%' });
   if (setHTML(C.cl, ctyOf(g))) stagger([...C.cl.children]);
   num(C.kr, g.ctot ? g.kr : null);
