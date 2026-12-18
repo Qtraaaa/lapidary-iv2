@@ -11,7 +11,7 @@ import { drawFlash } from './flash.js';
 import { pinVis, drawPins } from './pins.js';
 import { show, initHud } from './hud.js';
 import { applyView, initView } from './view.js';
-import { initStory, storyTick, drawStoryMark, storyLayout, storyFit } from './story.js';
+import { initStory, storyTick, drawStoryMark, drawEnvOverlay, storyLayout, storyFit } from './story.js';
 
 let raf = 0, viewDirty = false;
 export function kick() { if (!raf) raf = requestAnimationFrame(frame) }
@@ -27,6 +27,7 @@ function frame(now) {
   const GA = gemVis();
   if (GA > 0.002) drawRings(GA * (1 - TALE.RING_FADE * S.tale)); // v2.8.0: the rings fade while the story stage is open
   ctx.lineWidth = SEAM;
+  if (drawEnvOverlay(now)) busy = true; // v2.10.3 ③ same-setting gems, under the lit gem
   drawLanded();
   drawFlash(now);
   if (GA > 0.002) { ctx.globalAlpha = GA; GEMS.forEach(g => drawGem(g, GA)); ctx.globalAlpha = 1 }

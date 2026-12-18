@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.10.2 (v2.10.1 + 암석 껍질 삭제 · 끄기 버튼 대신 제목 · 지구 밖 빈 곳 · Esc로 처음 화면, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.10.3 (v2.10.2 + ③ 땅: 원소 빼고 주 생성 환경만, 환경에 올리면 같은 환경 보석들의 기록 면이 지구에 겹침, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -152,6 +152,15 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .stk{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}
 .stk b{font-size:1.5rem;font-weight:400;color:var(--mute);letter-spacing:-.01em;line-height:1.15}
 .stk b.p{font-size:2.4rem;font-weight:700;color:var(--ink)}
+/* v2.10.3 ③ main formation setting = a button; hover lays the same-setting gems over the globe */
+.stk.env{gap:.9rem}
+.ev{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;background:none;border:0;padding:.35rem .5rem;margin:-.35rem -.5rem;border-radius:.6rem;color:inherit;font:inherit;text-align:right;cursor:pointer;pointer-events:auto;transition:background-color .2s}
+.ev b{font-size:2.4rem;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.15;border-bottom:1px dashed #4a4a4e}
+.ev i{font-style:normal;font-size:.8rem;color:var(--mute);line-height:1.5;max-width:24rem}
+.ev em{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin:0 .25rem 0 .1rem;vertical-align:.05em}
+.ev:hover,.ev.on,.ev:focus-visible{background:rgba(243,242,238,.06)}
+.ev.on b{border-bottom-color:transparent}
+.ev[disabled]{cursor:default}.ev[disabled] b{border-bottom:0}
 .tiles{display:flex;flex-wrap:wrap;gap:.5rem;max-width:27rem}
 .tiles span{min-width:4.4rem;height:4.4rem;padding:0 .8rem;box-sizing:border-box;border:1px solid #3a3a3e;border-radius:.55rem;display:flex;align-items:center;justify-content:center}
 .tiles b{color:var(--ink);font-size:1.65rem;font-weight:500;white-space:nowrap}
@@ -327,10 +336,10 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
       <dt>바다</dt><dd>산호·진주 = 문헌 산지 + 기록, 해안은 가장 가까운 바다 면</dd>
       <dt>산지</dt><dd>켠 보석만, 크게 확대하면 산지 핀: 점 = 광산 좌표, 넓은 원 = 마을·지역 단위 대략 위치</dd>
       <dt>라피스</dt><dd>주성분 광물(청금석) 기록</dd>
-      <dt>이야기</dt><dd>켠 보석의 ① ~ ④: ① 이름(이름이 온 말 · 이름 속 땅) ② 색(옛 색 사전의 그 이름 색 → 2010 설문) ③ 땅(생성 환경 · 필요한 원소) ④ 기록(연표 · 산지 핀). 장마다 한 줄, 출처와 신뢰도 ●높음 ◐중간 ○낮음. 문장은 수집한 claim을 작업자가 다시 씀(원문 아님)</dd>
+      <dt>이야기</dt><dd>켠 보석의 ① ~ ④: ① 이름(이름이 온 말 · 이름 속 땅) ② 색(옛 색 사전의 그 이름 색 → 2010 설문) ③ 땅(주 생성 환경, 올리면 같은 환경으로 적힌 보석들의 기록 면이 겹침) ④ 기록(연표 · 산지 핀). 장마다 한 줄, 출처와 신뢰도 ●높음 ◐중간 ○낮음. 문장은 수집한 claim을 작업자가 다시 씀(원문 아님)</dd>
       <dt>이름 속 땅</dt><dd>지명 보석 4종만(터키석 · 토파즈 · 탄자나이트 · 투어말린). 기록 수는 나라별 Mindat 집계, 토파즈는 섬 단위(토파즈 0 · 페리도트 1, 숫자 대조 261120). 표시 좌표: 위키백과 Turkey · Arusha · Ratnapura, GIA 자바르가드</dd>
       <dt>옛 색 사전</dt><dd>Werner 1814(R recolorize 색값) · Ridgway 1912 · Maerz &amp; Paul 1930 · TCCA c.1941 · Plochere 1948에서 이름에 보석 낱말이 든 색. 1912~1948 색값은 ISCC-NBS 중심색(Kelly &amp; Judd 1976)이라 원래 견본과 다름. 새로 더한 6종은 찾아보지 않음(-). 파편 색 = 사전 색을 셀 순서대로 돌려 입힘</dd>
-      <dt>생성 환경</dt><dd>gem_settings 분류(작업자, 문헌 근거), 흰 테두리 = 주 환경. 원소 = 생성에 필요한 원소(문헌)</dd>
+      <dt>생성 환경</dt><dd>gem_settings 분류(작업자, 문헌 근거) 중 주 환경만 표시. 같은 환경 = 출처 문장에 같은 주 환경이 적힌 보석(원인이 같다는 뜻 아님)</dd>
       <dt>연표</dt><dd>연도 있는 사건 중 신뢰도 높음 · 중간만, 시간축 = 2030년에서 거슬러 센 햇수의 로그. 눈금에 올리면 사건. 산지 핀은 옛 산지(위키백과 historic) 먼저</dd>
       <dt>출처</dt><dd>xkcd 색 설문: Randall Munroe 2010, 라이선스 명시 없음·비상업<br>Mindat: mindat.org, Ralph et al. 2025, 비상업·비공개 시연, 사용 허락 확인 중<br>Macrostrat (CC BY 4.0): 원 출처 Chorlton 2007 GSC Open File 5529, 단순화·분할<br>산지 핀: 위키백과 좌표 (CC BY-SA 4.0)<br>탄생석: Jewelers of America 목록(월별 이름만, 사이트 약관 미확인)</dd>
       <dt>글꼴</dt><dd>Noto Sans KR (OFL)</dd>

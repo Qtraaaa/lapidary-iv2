@@ -11,9 +11,9 @@
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
 import { TALE, TR, RING } from './config.js';
-import { STORY, SITES } from './data.js';
+import { STORY, SITES, GEMS } from './data.js';
 import { V, L, S, ctx, reduce } from './state.js';
-import { GL, GS, rot, ease } from './projection.js';
+import { GL, GS, rot, ease, trace } from './projection.js';
 import { markLayer } from './shards.js';
 import { flyTo } from './view.js';
 import { kick } from './main.js';
@@ -43,6 +43,13 @@ export function initStory() {
   T.tabs.forEach(b => { b.onclick = () => storyGo(+b.dataset.i) });
   T.sb.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) storyGo(+b.dataset.go) }); // v2.9.0: core sections
   T.pv.onclick = () => storyStep(-1); T.nx.onclick = () => storyStep(1);
+  // ③ setting buttons: hover / focus shows the overlay, leaving clears it; a press toggles it (touch)
+  const evOf = e => e.target.closest && e.target.closest('.ev:not([disabled])');
+  T.sh.addEventListener('pointerover', e => { const b = evOf(e); if (b && e.pointerType === 'mouse') envSet(b.dataset.env) });
+  T.sh.addEventListener('pointerout', e => { const b = evOf(e); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) envSet(null) });
+  T.sh.addEventListener('focusin', e => { const b = evOf(e); if (b) envSet(b.dataset.env) });
+  T.sh.addEventListener('focusout', () => envSet(null));
+  T.sh.addEventListener('click', e => { const b = evOf(e); if (b) envSet(ENV && ENV.t === b.dataset.env && e.pointerType !== 'mouse' ? null : b.dataset.env) });
   addEventListener('keydown', e => {
     if (!SG || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select'))) return;
     if (e.key === 'ArrowRight') { storyStep(1); e.preventDefault() } else if (e.key === 'ArrowLeft') { storyStep(-1); e.preventDefault() }
@@ -112,7 +119,7 @@ export function storyStep(d) { if (SG) storyGo(d > 0 ? (CH + 1) % 4 : Math.max(0
 export function storyGo(i) { if (!SG) return; CH = i; enter(false) }
 
 function quiet() {
-  while (stTimers.length) clearTimeout(stTimers.pop()); mineT0 = 0;
+  while (stTimers.length) clearTimeout(stTimers.pop()); mineT0 = 0; envSet(null);
   if (eraRun || S.pal) { eraRun = null; S.pal = null; markLayer() }
   if (T) T.box.classList.remove('era');
   S.pinGrp = null; S.pinK = null;
@@ -197,6 +204,21 @@ export function storyTick(now) {
   return busy;
 }
 
+// ③ overlay: the other gems' record faces for the hovered setting, faded in, under the lit gem's shards
+let ENV = null;
+function envSet(t) {
+  if ((ENV && ENV.t) === (t || undefined) || (!ENV && !t)) return;
+  ENV = t ? { t, gems: envGems(t), t0: performance.now() } : null;
+  if (T) T.sh.querySelectorAll('.ev').forEach(b => b.classList.toggle('on', !!ENV && b.dataset.env === ENV.t)); kick();
+}
+export function drawEnvOverlay(now) {
+  if (!ENV || !SG || CH !== 2) return false;
+  const k = reduce ? 1 : Math.min(1, (now - ENV.t0) / 260);
+  ctx.save(); ctx.globalAlpha = 0.72 * k;
+  for (const g of ENV.gems) { ctx.beginPath(); let any = false; for (const fi of g.F) any = trace(ctx, 0, fi, true, false) || any; if (any) { ctx.fillStyle = g.rep; ctx.fill() } }
+  ctx.restore(); return k < 1;
+}
+
 // ① the land in the name and (v2.8.2) the site the globe turned to: a ring on the globe with the place's name (drawn over the pins)
 export function drawStoryMark(now) {
   if (!SG || CH !== 0) return false; const d = STORY[SG.key], pl = d && d.n.pl; let busy = false;
@@ -225,10 +247,17 @@ function ringAt(now, lat, lng, t0, t1, t2, col) {
 
 // ---- stage contents: left = headline (sh), right = the gem's core (v2.9.0) with this chapter's labels beside it
 const sup = t => t.replace(/([A-Z][a-z]?)(\d?[+-])/g, '$1<sup>$2</sup>');
-const elOf = d => d.l.el.map(e => `<span title="${esc(e)}"><b>${sup(esc(e.split(/\s*\(/)[0].trim() || e))}</b></span>`).join('');
 function headN(d, g) { return eraHead(g.name && g.name !== '-' ? g.name : '-', '이름의 뜻') }
 function headC(d) { return !d.c.hs ? eraHead('-', '옛 색 사전 · 설문 자료 없음') : d.c.er.length ? eraHead(`옛 색 사전 ${d.c.er.length}권`, '→ 2010 설문') : eraHead('옛 색 사전 5권에 없음', '→ 2010 설문') }
-function headL(d) { return `<div class="stk">${d.l.st.map(([t, p]) => `<b class="${p ? 'p' : ''}" title="${p ? '주 환경' : '보조 환경'}">${esc(t)}</b>`).join('') || '<b>-</b>'}</div><div class="els"><i>필요한 원소</i><div class="tiles">${elOf(d) || '<span><b>-</b></span>'}</div></div>` }
+// v2.10.3 (사용자 261218): ③ shows only the gem's main formation setting(s) (st with p = 1; the elements and side settings are gone).
+// Each is a button: hovering (or pressing) it lays the record faces of every other gem whose source names the same main setting
+// over the globe, each in its own disc colour. Same words in the sources, not a shared cause
+function envGems(t) { return GEMS.filter(g => g !== SG && STORY[g.key] && STORY[g.key].l.st.some(([x, p]) => p && x === t)) }
+function headL(d) {
+  const M = d.l.st.filter(([, p]) => p).map(([t]) => t); if (!M.length) return '<div class="stk"><b class="p">-</b></div>';
+  return `<div class="stk env">${M.map(t => { const o = envGems(t);
+    return `<button type="button" class="ev" data-env="${esc(t)}"${o.length ? '' : ' disabled'}><b>${esc(t)}</b><i>${o.length ? `같은 환경 ${o.length}종 · ${o.map(g => `<em style="background:${g.rep}"></em>${esc(g.ko)}`).join(' ')}` : '같은 환경으로 적힌 보석 없음'}</i></button>` }).join('')}</div>`;
+}
 function headR(d) {
   const tl = d.r.tl; return tl.length ? `<div class="erh"><b>${yTxt(tl[0][0])}${tl.length > 1 ? ` — ${yTxt(tl[tl.length - 1][0])}` : ''}</b><i>연표 ${tl.length}건 · 신뢰도 높음 · 중간</i></div>` : eraHead('-', '연표 · 신뢰도 높음 · 중간 0건');
 }
