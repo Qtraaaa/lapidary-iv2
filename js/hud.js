@@ -1,12 +1,12 @@
 // HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
-import { CARD_MAX, TR } from './config.js?v=2111';
-import { GEMS } from './data.js?v=2111';
-import { V, S, reduce } from './state.js?v=2111';
-import { ease } from './projection.js?v=2111';
-import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2111';
-import { startFlash } from './flash.js?v=2111';
-import { kick, refresh } from './main.js?v=2111';
-import { storyOn, storyOff, storyCard } from './story.js?v=2111';
+import { CARD_MAX, TR } from './config.js?v=2112';
+import { GEMS } from './data.js?v=2112';
+import { V, S, reduce } from './state.js?v=2112';
+import { ease } from './projection.js?v=2112';
+import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2112';
+import { startFlash } from './flash.js?v=2112';
+import { kick, refresh } from './main.js?v=2112';
+import { storyOn, storyOff, storyCard } from './story.js?v=2112';
 
 const info = document.getElementById('info'), land = document.getElementById('land'), tg = document.getElementById('toggles');
 
@@ -163,7 +163,11 @@ export function initHud() {
   land.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) toggle(byKey(b.dataset.k), true) });
   // "자세히": short table popup
   const moreBtn = document.getElementById('moreBtn'), more = document.getElementById('more');
-  moreBtn.onclick = () => { const on = more.classList.toggle('on'); moreBtn.setAttribute('aria-expanded', on); if (on) more.scrollTop = 0 };
-  document.getElementById('coachHelp').onclick = () => moreBtn.click(); // v2.11.0: the top line's 안내 button opens the same panel
+  moreBtn.onclick = () => { const on = more.classList.toggle('on'); moreBtn.setAttribute('aria-expanded', on); if (on) { more.scrollTop = 0; document.getElementById('guide').classList.remove('on'); document.getElementById('coachHelp').setAttribute('aria-expanded', false) } };
+  // v2.11.1: 이용 방법 has its own panel under the top line; 데이터 · 출처 stays in #more
+  const gBtn = document.getElementById('coachHelp'), gp = document.getElementById('guide');
+  const gSet = on => { gp.classList.toggle('on', on); gBtn.setAttribute('aria-expanded', on); if (on) { more.classList.remove('on'); moreBtn.setAttribute('aria-expanded', false) } };
+  gBtn.onclick = () => gSet(!gp.classList.contains('on')); gp.querySelector('.gx').onclick = () => { gSet(false); gBtn.focus() };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && gp.classList.contains('on')) { gSet(false); e.preventDefault() } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('on')) { more.classList.remove('on'); moreBtn.setAttribute('aria-expanded', false); e.preventDefault() } });
 }

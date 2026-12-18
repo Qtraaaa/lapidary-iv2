@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.11.0 (v2.10.10 + 위 가운데 '다음에 할 일' 안내 줄 · 안내 패널에 이용 방법 · 권장 환경 · 개인정보 · 데이터 읽는 법 · 공개 기간, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.11.1 (v2.11.0 + 이용 방법은 위 가운데 따로 · 데이터 설명은 오른쪽 아래 '데이터 · 출처'에만, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -251,12 +251,16 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
 #more{position:absolute;right:var(--gut);bottom:calc(var(--top) + 2.6rem);width:min(27rem,calc(100% - 32px));max-height:calc(100% - 8rem);overflow:auto;background:#161618;border-radius:12px;padding:1rem 1.2rem;font-size:.78rem;color:var(--mute);line-height:1.5;z-index:3;opacity:0;visibility:hidden;transform:translateY(10px) scale(.985);transform-origin:100% 100%;transition:opacity .24s,transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s .3s}
 #more.on{opacity:1;visibility:visible;transform:none;transition:opacity .24s,transform .3s cubic-bezier(.2,.7,.2,1)}
 #more dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem .9rem;margin:0}
-/* v2.11.0 guide at the top of the 안내 panel */
-#more .guide h2{margin:1rem 0 .35rem;font-size:.82rem;font-weight:700;color:var(--ink)}
-#more .guide h2:first-child{margin-top:0}
-#more .guide p{margin:0}
-#more .guide ol{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.3rem}
-#more .guide ol b{color:var(--ink);font-weight:500;margin-right:.35rem}
+/* v2.11.1 이용 방법: its own panel under the top line (데이터 설명 stays in #more) */
+#guide{position:absolute;left:50%;top:calc(var(--top) + 4.4rem);width:min(34rem,calc(100% - 32px));max-height:calc(100% - 9rem);overflow:auto;background:#161618;border:1px solid #2c2c30;border-radius:14px;padding:1.1rem 1.3rem 1.2rem;font-size:.82rem;color:var(--mute);line-height:1.6;z-index:3;opacity:0;visibility:hidden;transform:translate(-50%,-8px);transition:opacity .24s,transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s .3s}
+#guide.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .24s,transform .3s cubic-bezier(.2,.7,.2,1)}
+#guide h2{margin:1.1rem 0 .35rem;font-size:.88rem;font-weight:700;color:var(--ink)}
+#guide h2:first-of-type{margin-top:0}
+#guide p{margin:0}
+#guide ol{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.4rem}
+#guide ol b{color:var(--ink);font-weight:700;margin-right:.4rem}
+#guide .gx{float:right;font:inherit;font-size:.72rem;color:var(--mute);background:none;border:1px solid #3a3a3e;border-radius:999px;padding:.25rem .7rem;cursor:pointer}
+#guide .gx:hover{color:var(--ink)}
 /* v2.11.0 what to do next: top centre, always in view */
 .coach{position:absolute;left:50%;top:var(--top);transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:.9rem;max-width:min(46rem,calc(100% - 2 * 27rem));padding:.55rem .6rem .55rem 1.1rem;background:rgba(22,22,24,.86);border:1px solid #2c2c30;border-radius:999px;pointer-events:none;backdrop-filter:blur(6px)}
 .coach p{margin:0;display:flex;flex-direction:column;gap:.1rem;min-width:0}
@@ -308,7 +312,24 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
 </style>
 
 <div class="wrap">
-  <div id="coach" class="coach" role="status" aria-live="polite"><p><b>궤도 위 보석을 하나 눌러 보세요</b><i>지구는 끌어서 돌리고, 휠이나 두 손가락으로 확대</i></p><button type="button" id="coachHelp">안내 · 이용 방법</button></div>
+  <div id="coach" class="coach" role="status" aria-live="polite"><p><b>궤도 위 보석을 하나 눌러 보세요</b><i>지구는 끌어서 돌리고, 휠이나 두 손가락으로 확대</i></p><button type="button" id="coachHelp" aria-expanded="false" aria-controls="guide">이용 방법</button></div>
+  <div id="guide" class="guide" role="dialog" aria-label="이용 방법"><button type="button" class="gx" aria-label="이용 방법 닫기">닫기</button>
+      <h2>이용 방법</h2>
+      <ol>
+        <li><b>보석 누르기</b> 궤도 위 보석 하나를 누르면 그 보석의 파편이 기록이 있는 땅으로 내려앉고, 양옆에 그 보석의 이야기가 열림</li>
+        <li><b>장 넘기기</b> 지구를 누르면 ① 이름 → ② 색 → ③ 땅 → ④ 기록 순서로 넘어감. ← → 키, 지구 아래 호, 왼쪽 아래 탭으로도 넘김</li>
+        <li><b>둘러보기</b> 지구를 끌면 회전, 휠 · 두 손가락 · 더블클릭은 확대, 크게 확대하면 켠 보석의 산지 핀이 보임</li>
+        <li><b>처음으로</b> 지구 밖 빈 곳 누르기, Esc, 왼쪽 위 Lapidary 제목</li>
+      </ol>
+      <h2>권장 환경</h2>
+      <p>데스크톱 Chrome · Edge · Safari 최신판, 가로 1280px 이상 화면. 첫 화면에 데이터(약 6MB)를 받느라 몇 초 걸릴 수 있음. 휴대폰에서는 이야기가 지구 아래로 이어지는 세로 배치. 움직임 줄이기 설정을 켜면 애니메이션이 멈춤</p>
+      <h2>개인정보 · 안전</h2>
+      <p>이름 · 연락처 · 위치 등 어떤 입력도 받지 않고, 쿠키 · 분석 도구 · 로그인 없음. 글꼴(Noto Sans KR)만 Google Fonts에서 불러오며 이때 접속 정보가 Google에 전달될 수 있음</p>
+      <h2>데이터를 읽을 때</h2>
+      <p>파편의 색은 보석 이름에 붙은 설문 색이고, 내려앉는 자리는 Mindat에 그 광물이 보고된 산지가 든 지질 단위 면. 색과 자리는 무작위 짝이며 그 땅의 돌 색이 아님. 산지 기록은 조사가 많은 곳에 몰려 있음. 생성 환경은 출처 문장의 분류일 뿐 원인 설명이 아님. Mindat 원자료는 공개하지 않고 집계값만 씀</p>
+      <h2>공개 기간</h2>
+      <p>2026년 12월 25일까지 기말 발표용으로 공개, 이후 비공개로 돌림</p>
+    </div>
   <div class="hud tl">
     <h1><button id="home" class="home" type="button" title="처음 화면으로">Lapidary</button></h1>
     <p class="subt">이름의 색 · 기록된 땅</p>
@@ -347,28 +368,11 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
     <div class="hud br">
       <div class="info" id="land" aria-live="polite"></div>
       <div class="zm" role="group" aria-label="확대·축소 (지도와 궤도만)"><button id="zout" type="button" aria-label="축소">−</button><span id="zl" aria-live="polite">100%</span><button id="zin" type="button" aria-label="확대">+</button><button id="zfit" type="button" aria-label="원래 크기로">맞춤</button></div>
-      <div class="cred"><span>xkcd 색 설문 · mindat.org · Macrostrat (CC BY 4.0)</span><button id="moreBtn" type="button" aria-expanded="false" aria-controls="more">안내 · 출처</button></div>
+      <div class="cred"><span>xkcd 색 설문 · mindat.org · Macrostrat (CC BY 4.0)</span><button id="moreBtn" type="button" aria-expanded="false" aria-controls="more">데이터 · 출처</button></div>
     </div>
   </div>
-  <div id="more" role="dialog" aria-label="안내 · 이용 방법 · 데이터 설명">
-    <section class="guide">
-      <h2>이용 방법</h2>
-      <ol>
-        <li><b>보석 누르기</b> 궤도 위 보석 하나를 누르면 그 보석의 파편이 기록이 있는 땅으로 내려앉고, 양옆에 그 보석의 이야기가 열림</li>
-        <li><b>장 넘기기</b> 지구를 누르면 ① 이름 → ② 색 → ③ 땅 → ④ 기록 순서로 넘어감. ← → 키, 지구 아래 호, 왼쪽 아래 탭으로도 넘김</li>
-        <li><b>둘러보기</b> 지구를 끌면 회전, 휠 · 두 손가락 · 더블클릭은 확대, 크게 확대하면 켠 보석의 산지 핀이 보임</li>
-        <li><b>처음으로</b> 지구 밖 빈 곳 누르기, Esc, 왼쪽 위 Lapidary 제목</li>
-      </ol>
-      <h2>권장 환경</h2>
-      <p>데스크톱 Chrome · Edge · Safari 최신판, 가로 1280px 이상 화면. 첫 화면에 데이터(약 6MB)를 받느라 몇 초 걸릴 수 있음. 휴대폰에서는 이야기가 지구 아래로 이어지는 세로 배치. 움직임 줄이기 설정을 켜면 애니메이션이 멈춤</p>
-      <h2>개인정보 · 안전</h2>
-      <p>이름 · 연락처 · 위치 등 어떤 입력도 받지 않고, 쿠키 · 분석 도구 · 로그인 없음. 글꼴(Noto Sans KR)만 Google Fonts에서 불러오며 이때 접속 정보가 Google에 전달될 수 있음</p>
-      <h2>데이터를 읽을 때</h2>
-      <p>파편의 색은 보석 이름에 붙은 설문 색이고, 내려앉는 자리는 Mindat에 그 광물이 보고된 산지가 든 지질 단위 면. 색과 자리는 무작위 짝이며 그 땅의 돌 색이 아님. 산지 기록은 조사가 많은 곳에 몰려 있음. 생성 환경은 출처 문장의 분류일 뿐 원인 설명이 아님. Mindat 원자료는 공개하지 않고 집계값만 씀</p>
-      <h2>공개 기간</h2>
-      <p>2026년 12월 25일까지 기말 발표용으로 공개, 이후 비공개로 돌림</p>
-      <h2>데이터 설명</h2>
-    </section>
+  <div id="more" role="dialog" aria-label="데이터 · 출처">
+    
     <dl>
       <dt>색</dt><dd>xkcd 색 설문, 그 이름에 붙인 응답 색(보석당 표본 최대 400). 설문에 이름이 없는 6종(다이아몬드·문스톤·알렉산드라이트·스피넬·투어말린·지르콘)은 보석별로 고른 임의 색(데이터 아님, 출처 없음). 이미지 색 표본은 수집 전</dd>
       <dt>탄생석</dt><dd>Jewelers of America 목록 19종(월별 이름만). 그 밖 7종은 작고 흐리게</dd>
@@ -394,4 +398,4 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
     </dl>
   </div>
 </div>
-<script type="module" src="js/main.js?v=2111"></script>
+<script type="module" src="js/main.js?v=2112"></script>

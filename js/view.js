@@ -1,12 +1,12 @@
 // View: zoom about the globe centre only (no panning), drag to rotate, click a gem; the HUD is HTML and stays put
-import { ZMIN, ZMAX, ZOOM_SETTLE, ZOOM_BTN, ZOOM_KEY, ZOOM_DBL, WHEEL, WHEEL_PINCH, TR, TALE, LON0, LAT0 } from './config.js?v=2111';
-import { GEMS } from './data.js?v=2111';
-import { V, L, S, cv, reduce } from './state.js?v=2111';
-import { makeSprites, hitGem } from './gems.js?v=2111';
-import { show, toggle } from './hud.js?v=2111';
-import { storyStep } from './story.js?v=2111';
-import { ease } from './projection.js?v=2111';
-import { kick, viewMoved } from './main.js?v=2111';
+import { ZMIN, ZMAX, ZOOM_SETTLE, ZOOM_BTN, ZOOM_KEY, ZOOM_DBL, WHEEL, WHEEL_PINCH, TR, TALE, LON0, LAT0 } from './config.js?v=2112';
+import { GEMS } from './data.js?v=2112';
+import { V, L, S, cv, reduce } from './state.js?v=2112';
+import { makeSprites, hitGem } from './gems.js?v=2112';
+import { show, toggle } from './hud.js?v=2112';
+import { storyStep } from './story.js?v=2112';
+import { ease } from './projection.js?v=2112';
+import { kick, viewMoved } from './main.js?v=2112';
 
 export function applyView() { L.gR = L.R0 * V.z; L.gr = L.gr0 * V.z; L.gx = L.cx0; L.gy = L.cy0 }
 
@@ -94,6 +94,6 @@ export function initView() {
   document.getElementById('zout').onclick = () => zoomAt(1 / ZOOM_BTN, true);
   document.getElementById('zfit').onclick = zoomFit;
   document.getElementById('home').onclick = home;
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.getElementById('more').classList.contains('on')) { home(); return } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.getElementById('more').classList.contains('on') && !document.getElementById('guide').classList.contains('on')) { home(); return } });
   addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.key === '+' || e.key === '=') zoomAt(ZOOM_KEY, true); else if (e.key === '-' || e.key === '_') zoomAt(1 / ZOOM_KEY, true); else if (e.key === '0') zoomFit() });
 }

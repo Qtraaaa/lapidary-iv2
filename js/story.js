@@ -10,13 +10,13 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2111';
-import { STORY, SITES, GEMS } from './data.js?v=2111';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2111';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2111';
-import { markLayer } from './shards.js?v=2111';
-import { flyTo } from './view.js?v=2111';
-import { kick } from './main.js?v=2111';
+import { TALE, TR, RING } from './config.js?v=2112';
+import { STORY, SITES, GEMS } from './data.js?v=2112';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2112';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2112';
+import { markLayer } from './shards.js?v=2112';
+import { flyTo } from './view.js?v=2112';
+import { kick } from './main.js?v=2112';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CFW = { h: ['●', '높음'], m: ['◐', '중간'], l: ['○', '낮음'] };
