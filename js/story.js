@@ -10,13 +10,13 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2115';
-import { STORY, SITES, GEMS } from './data.js?v=2115';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2115';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2115';
-import { markLayer } from './shards.js?v=2115';
-import { flyTo } from './view.js?v=2115';
-import { kick } from './main.js?v=2115';
+import { TALE, TR, RING } from './config.js?v=2116';
+import { STORY, SITES, GEMS } from './data.js?v=2116';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2116';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2116';
+import { markLayer } from './shards.js?v=2116';
+import { flyTo } from './view.js?v=2116';
+import { kick } from './main.js?v=2116';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '이 보석이 생기는 환경', '기록의 역사']; // v2.11.2 chapter kicker
@@ -36,6 +36,8 @@ const unit = (lat, lng) => { const la = lat * DEG, lo = lng * DEG, c = Math.cos(
 // changing with the state (nothing lit → lit gem, chapter by chapter); its 안내 button opens the guide (#more)
 const NEXT = ['② 색', '③ 땅', '④ 기록', '① 이름'];
 function coach() {
+  // v2.11.4 (가상 사용자 테스트 261218 "아무것도 안 골랐는데 가넷 카드가 떠 있음"): with nothing lit and nothing under the pointer the two cards wait empty
+  document.body.classList.toggle('idle', !(S.taleOn && SG) && !S.hover);
   const el = document.getElementById('coach'); if (!el) return; let a, b;
   if (!S.taleOn || !SG) { a = '궤도 위 보석을 하나 눌러 보세요'; b = '지구는 끌어서 돌리고, 휠이나 두 손가락으로 확대 · 안쪽 궤도는 1월~12월 탄생석' }
   else {

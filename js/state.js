@@ -1,5 +1,5 @@
 // Shared mutable state: the view (V), the layout (L) and what is going on (S)
-import { LON0, LAT0 } from './config.js?v=2115';
+import { LON0, LAT0 } from './config.js?v=2116';
 
 export const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

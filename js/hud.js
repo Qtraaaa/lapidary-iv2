@@ -1,12 +1,12 @@
 // HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
-import { CARD_MAX, TR } from './config.js?v=2115';
-import { GEMS } from './data.js?v=2115';
-import { V, S, reduce } from './state.js?v=2115';
-import { ease } from './projection.js?v=2115';
-import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2115';
-import { startFlash } from './flash.js?v=2115';
-import { kick, refresh } from './main.js?v=2115';
-import { storyOn, storyOff, storyCard } from './story.js?v=2115';
+import { CARD_MAX, TR } from './config.js?v=2116';
+import { GEMS } from './data.js?v=2116';
+import { V, S, reduce } from './state.js?v=2116';
+import { ease } from './projection.js?v=2116';
+import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2116';
+import { startFlash } from './flash.js?v=2116';
+import { kick, refresh } from './main.js?v=2116';
+import { storyOn, storyOff, storyCard } from './story.js?v=2116';
 
 const info = document.getElementById('info'), land = document.getElementById('land'), tg = document.getElementById('toggles');
 
@@ -65,7 +65,7 @@ function buildCard() {
   const cn = info.firstChild, r0 = mkRow(cn, '설문에서 고른 색'); cn.insertAdjacentHTML('beforeend', ticks);
   // v2.7.0: data-e = the story chapter(s) a part belongs to; while a chapter is open the other parts step back (CSS body[data-ch])
   r0.k.parentNode.dataset.e = 'c'; cn.lastElementChild.dataset.e = 'c';
-  land.innerHTML = `<section class="cg"><h3>기록된 땅 · <span class="gn"></span></h3><p class="cd">Mindat에 이 광물이 보고된 산지와, 그 산지가 든 지질도의 면</p></section>`;
+  land.innerHTML = `<section class="cg"><h3>기록된 땅<span class="gs"> · <span class="gn"></span></span></h3><p class="cd">Mindat에 이 광물이 보고된 산지와, 그 산지가 든 지질도의 면</p></section>`;
   const cg = land.firstChild, r1 = mkRow(cg, '좌표 있는 산지 기록'), r2 = mkRow(cg, '파편이 앉은 면'), r3 = mkRow(cg, '기록 닿은 지질 단위');
   r1.k.parentNode.dataset.e = 'r'; r2.k.parentNode.dataset.e = 'l'; r3.k.parentNode.dataset.e = 'l';
   cg.insertAdjacentHTML('beforeend', ticks.replace('class="ticks"', 'class="ticks" data-e="l r"')

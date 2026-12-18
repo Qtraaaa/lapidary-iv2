@@ -1,8 +1,8 @@
 // Gems: Voronoi-cell discs orbiting the globe as 2D satellites; sprites, hover glow, names
-import { N, RING, PRIMARY, PH0, BAND, HS, HOVER_TAU, GLOW, GZ0, GZ1, MINOR_R, MINOR_A, PICK_DIM, TR, TALE } from './config.js?v=2115';
-import { MAP, GEMS } from './data.js?v=2115';
-import { V, L, S, ctx, reduce } from './state.js?v=2115';
-import { resample, cen, ease } from './projection.js?v=2115';
+import { N, RING, PRIMARY, PH0, BAND, HS, HOVER_TAU, GLOW, GZ0, GZ1, MINOR_R, MINOR_A, PICK_DIM, TR, TALE } from './config.js?v=2116';
+import { MAP, GEMS } from './data.js?v=2116';
+import { V, L, S, ctx, reduce } from './state.js?v=2116';
+import { resample, cen, ease } from './projection.js?v=2116';
 
 export function initGems() {
   GEMS.forEach(g => { g.st = 'gem'; g.t0 = 0; g.sh = []; g.F = Object.keys(g.facets).map(Number); g.S = Object.keys(g.sea || {}).map(Number); g.U = new Set(g.F.map(i => MAP.fu[i])) });
@@ -37,7 +37,8 @@ function arcSlots() {
 }
 export function place(now) {
   const dt = lastT ? Math.min(60, now - lastT) : 0; lastT = now;
-  if (!reduce) RING.forEach((r, i) => { PH[i] -= dt / r.per });
+  // v2.11.4 (가상 사용자 테스트 261218 "보석이 계속 움직여 누르기 어려움"): the orbits hold still while the pointer is on a gem
+  if (!reduce && !S.hover) RING.forEach((r, i) => { PH[i] -= dt / r.per });
   // v2.8.0: story stage — ease toward the arcs (or back to the orbit)
   const tt = S.taleOn ? 1 : 0; if (tt && !arcOf && GEMS[0].cx !== undefined) arcSlots();
   S.tale = reduce ? tt : S.tale + (tt - S.tale) * (1 - Math.exp(-dt / TALE.TAU)); if (!tt && S.tale < 0.002) { S.tale = 0; arcOf = null }

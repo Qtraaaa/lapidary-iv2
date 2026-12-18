@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.11.3 (가상 사용자 테스트: 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.11.4 (가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -196,6 +196,11 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* v2.10.10 ① right side: three groups with a heading each */
 .lb.g{display:flex;flex-direction:column;gap:.35rem;padding-top:.7rem;border-top:1px solid var(--line);min-width:15rem}
 .lb.g:first-child{border-top:0;padding-top:0}
+/* v2.11.4 nothing chosen yet: the cards wait with one line instead of showing garnet */
+body.idle .cn>:not(h3),body.idle .cg>:not(h3),body.idle .cg .gs{display:none}
+body.idle .cn::after,body.idle .cg::after{display:block;margin-top:.4rem;font-size:.78rem;line-height:1.45;color:var(--mute);max-width:20rem}
+body.idle .cn::after{content:"궤도의 보석에 마우스를 올리거나 누르면, 그 보석 이름에 사람들이 고른 색이 여기에 나옴"}
+body.idle .cg::after{content:"보석을 고르면, 그 광물이 기록된 산지와 나라가 여기에 나옴"}
 /* v2.11.2 one line under each card title: what the numbers are */
 .cd{margin:.15rem 0 .55rem;font-size:.7rem;line-height:1.4;color:var(--mute);max-width:22rem}
 .lb .lh,.tlv .lh,.sites .lh{margin:0;font-size:.72rem;color:var(--mute);letter-spacing:.01em;line-height:1.4}
@@ -989,7 +994,8 @@ function arcSlots() {
 }
 function place(now) {
   const dt = lastT ? Math.min(60, now - lastT) : 0; lastT = now;
-  if (!reduce) RING.forEach((r, i) => { PH[i] -= dt / r.per });
+  // v2.11.4 (가상 사용자 테스트 261218 "보석이 계속 움직여 누르기 어려움"): the orbits hold still while the pointer is on a gem
+  if (!reduce && !S.hover) RING.forEach((r, i) => { PH[i] -= dt / r.per });
   // v2.8.0: story stage — ease toward the arcs (or back to the orbit)
   const tt = S.taleOn ? 1 : 0; if (tt && !arcOf && GEMS[0].cx !== undefined) arcSlots();
   S.tale = reduce ? tt : S.tale + (tt - S.tale) * (1 - Math.exp(-dt / TALE.TAU)); if (!tt && S.tale < 0.002) { S.tale = 0; arcOf = null }
@@ -1390,7 +1396,7 @@ function buildCard() {
   const cn = info.firstChild, r0 = mkRow(cn, '설문에서 고른 색'); cn.insertAdjacentHTML('beforeend', ticks);
   // v2.7.0: data-e = the story chapter(s) a part belongs to; while a chapter is open the other parts step back (CSS body[data-ch])
   r0.k.parentNode.dataset.e = 'c'; cn.lastElementChild.dataset.e = 'c';
-  land.innerHTML = `<section class="cg"><h3>기록된 땅 · <span class="gn"></span></h3><p class="cd">Mindat에 이 광물이 보고된 산지와, 그 산지가 든 지질도의 면</p></section>`;
+  land.innerHTML = `<section class="cg"><h3>기록된 땅<span class="gs"> · <span class="gn"></span></span></h3><p class="cd">Mindat에 이 광물이 보고된 산지와, 그 산지가 든 지질도의 면</p></section>`;
   const cg = land.firstChild, r1 = mkRow(cg, '좌표 있는 산지 기록'), r2 = mkRow(cg, '파편이 앉은 면'), r3 = mkRow(cg, '기록 닿은 지질 단위');
   r1.k.parentNode.dataset.e = 'r'; r2.k.parentNode.dataset.e = 'l'; r3.k.parentNode.dataset.e = 'l';
   cg.insertAdjacentHTML('beforeend', ticks.replace('class="ticks"', 'class="ticks" data-e="l r"')
@@ -1529,6 +1535,8 @@ const unit = (lat, lng) => { const la = lat * DEG, lo = lng * DEG, c = Math.cos(
 // changing with the state (nothing lit → lit gem, chapter by chapter); its 안내 button opens the guide (#more)
 const NEXT = ['② 색', '③ 땅', '④ 기록', '① 이름'];
 function coach() {
+  // v2.11.4 (가상 사용자 테스트 261218 "아무것도 안 골랐는데 가넷 카드가 떠 있음"): with nothing lit and nothing under the pointer the two cards wait empty
+  document.body.classList.toggle('idle', !(S.taleOn && SG) && !S.hover);
   const el = document.getElementById('coach'); if (!el) return; let a, b;
   if (!S.taleOn || !SG) { a = '궤도 위 보석을 하나 눌러 보세요'; b = '지구는 끌어서 돌리고, 휠이나 두 손가락으로 확대 · 안쪽 궤도는 1월~12월 탄생석' }
   else {
