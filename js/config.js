@@ -82,8 +82,9 @@ export const PIN = { Z0: 1.7, Z1: 2.2, GAP: 18, FONT: 11, LH: 15, LINE: 'rgba(24
 // ERA one old colour dictionary on the shards (ms) with MIX of it spent blending from the one before,
 // PIN_Z zoom for site pins (past PIN.Z1), PIN_HOLD old sites shown before today's, CAP cluster radius (deg) for "where most faces / pins are",
 // CLICK wait before an empty-globe click turns the page (a double click zooms instead)
+// v2.10.5: ERA 2.2 → 4 s (사용자 261218 "간격도 4초로"; the opening summary headline holds the same 4 s)
 // v2.8.1: ERA 1.5 → 2.2 s, PIN_HOLD 2.8 → 4 s, gems on the arcs 0.45× size and 0.35× brightness (사용자 261217 "조금 느리게" · "더 작고 흐리게")
-export const TALE = { FLY: 1400, DELAY: 500, ERA: 2200, MIX: 420, PIN_Z: 1.15, PIN_HOLD: 4000, CAP: 30, CLICK: 260,
+export const TALE = { FLY: 1400, DELAY: 500, ERA: 4000, MIX: 420, PIN_Z: 1.15, PIN_HOLD: 4000, CAP: 30, CLICK: 260,
   // v2.8.0 (가안) the story stage: while a story is open the gems leave the orbit for two still arcs (ARC degrees either side of straight up / down,
   // on the outer ring) at SHRINK smaller and DIM dimmer, eased with time constant TAU (ms); the rings fade by RING_FADE.
   // The two stage panels sit GAP globe radii outside the globe (at 100%), left = words, right = pictures
