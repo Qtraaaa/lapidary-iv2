@@ -283,8 +283,12 @@ function headL(d) {
   return `<div class="stk env">${M.map(t => { const o = envGems(t);
     return `<button type="button" class="ev" data-env="${esc(t)}"${o.length ? '' : ' disabled'}><b>${esc(t)}</b><i>${o.length ? `같은 환경 ${o.length}종 · ${o.map(g => `<em style="background:${g.rep}"></em>${esc(g.ko)}`).join(' ')}` : '같은 환경으로 적힌 보석 없음'}</i></button>` }).join('')}</div>`;
 }
+// v2.10.7 (사용자 261218 "75가 무슨 숫자인지 모름"): the headline is a year, so it says 년 (서기 for years before 1000), and the line under it says which years these are
+const yHead = y => y < 0 ? `기원전 ${(-y).toLocaleString()}년` : y < 1000 ? `서기 ${y}년` : `${y}년`;
 function headR(d) {
-  const tl = d.r.tl; return tl.length ? `<div class="erh"><b>${yTxt(tl[0][0])}${tl.length > 1 ? ` — ${yTxt(tl[tl.length - 1][0])}` : ''}</b><i>연표 ${tl.length}건 · 신뢰도 높음 · 중간</i></div>` : eraHead('-', '연표 · 신뢰도 높음 · 중간 0건');
+  const tl = d.r.tl; if (!tl.length) return eraHead('-', '연표에 남은 기록 없음');
+  return tl.length > 1 ? eraHead(`${yHead(tl[0][0])} — ${yHead(tl[tl.length - 1][0])}`, `연표의 가장 오래된 기록과 가장 최근 기록의 해 · ${tl.length}건`)
+    : eraHead(yHead(tl[0][0]), '연표에 남은 기록 1건의 해');
 }
 
 // v2.9.0 (사용자 261217 "안B 시추 코어" · "평면" · "지구본 유지, 무대에 코어" · "층을 누르면 그 장"): one flat core per gem, young layers on top —
