@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.10.9 (v2.10.8 + 코어 띠를 지구 아래 같은 중심의 호로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.10.10 (v2.10.9 + 호 ±35°·글자 수평 · 모듈 주소에 ?v= 붙여 옛 캐시와 안 섞이게 · ① 오른쪽 세 묶음으로 정리, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -193,6 +193,22 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .lb.v{display:flex;align-items:center;gap:.8rem}
 .lb.v .num{font-size:3rem;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .lb .mn{font-size:1.1rem;font-weight:700}
+/* v2.10.10 ① right side: three groups with a heading each */
+.lb.g{display:flex;flex-direction:column;gap:.35rem;padding-top:.7rem;border-top:1px solid var(--line);min-width:15rem}
+.lb.g:first-child{border-top:0;padding-top:0}
+.lb .lh{margin:0;font-size:.68rem;color:var(--dim);letter-spacing:.02em}
+.lb.g p{margin:0}
+.nch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem}
+.nch li b{font-size:1rem;font-weight:400;color:var(--mute)}
+.nch li i{font-size:.72rem;color:var(--dim)}
+.nch li.now b{font-size:1.35rem;font-weight:700;color:var(--ink)}
+.nch li.now i{color:var(--mute)}
+.pv{display:flex;align-items:center;gap:.7rem}
+.pv .num{font-size:2.4rem;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pv .vt b{font-size:.85rem}
+.pv .vt i{font-size:.72rem;color:var(--mute)}
+.lb .none{font-size:.85rem;color:var(--mute)}
+.lb .ft{font-size:.68rem;color:var(--dim)}
 .story.era .lb[data-s]:not(.on){opacity:.4}
 .story[data-ch="r"] .sgR .in,.story[data-ch="r"] .sgR .sv{height:100%}
 .story[data-ch="r"] .lbs{display:grid;grid-template-columns:9.5rem 1fr;gap:1.2rem;align-items:stretch;height:100%;max-height:26rem}
@@ -1747,14 +1763,15 @@ let A = null;
 function arcGeo() {
   const phone = matchMedia('(max-width:760px)').matches, th = 38, capG = 17, ind = 8;
   let Rin, half;
-  if (phone || !L.R0) { const w = Math.max(240, (T && T.B.clientWidth) || 340); Rin = w * 1.1; half = Math.min(0.6, (w * 0.46) / (Rin + th / 2)) }
+  // phones: a gentle arc exactly as wide as the column (W = w)
+  if (phone || !L.R0) { const w = Math.max(240, (T && T.B.clientWidth) || 340); Rin = w * 1.1; half = Math.asin(Math.min(0.9, (w / 2 - 60) / (Rin + th + capG))) }
   else {
     const rr = q => document.querySelector(q).getBoundingClientRect(), bl = rr('.hud.bl'), br = rr('.hud.br'), pad = 22;
     Rin = L.R0 * TALE.PIN_Z + L.R0 * TALE.GAP;
     const bw = Math.max(0, Math.min(L.R0 * TALE.CORE_W, 2 * Math.min(L.cx0 - bl.right, br.left - L.cx0) - 2 * pad));
-    half = Math.min(Math.PI / 3, bw / 2 / (Rin + th / 2));
+    half = Math.min(35 * DEG, bw / 2 / (Rin + th / 2)); // a calm arc: past ±35° the ends turned too steep to read
   }
-  const Rc = Rin + th + capG, W = 2 * (Rc * Math.sin(half) + 44), cy = 4 - (Rin - ind) * Math.cos(half), H = cy + Rc + 8;
+  const Rc = Rin + th + capG, W = 2 * (Rc * Math.sin(half) + 60), cy = 4 - (Rin - ind) * Math.cos(half), H = cy + Rc + 8;
   return { phone, Rin, th, Rc, Ri: Rin - ind, half, W, H, cx: W / 2, cy };
 }
 const aT = u => Math.PI / 2 + A.half - 2 * A.half * u; // 0 = left end, 1 = right end
@@ -1787,9 +1804,10 @@ function coreSvg(d, g) {
       const p = S.out[S.pi]; if (p) h += `<g data-c="n l">${rect(p.y0, Math.max(p.y1 - p.y0, 5), PAPER[0])}</g>` } }
   // v2.10.9: press areas = the sections' sectors (a line inside the arc marks the open chapter); captions follow an arc outside the strip
   const hit = (go, a, b, t) => `<g class="hb" data-go="${go}" tabindex="0" role="button" aria-label="${t}"><path class="hz" d="${sector(a, b, A.Ri - 6, A.Rin + A.th + 4)}"/><path class="ind" d="${arcLine(a + .004, b - .004, A.Ri)}"/></g>`;
-  const cap = (a, b, c, t) => `<text data-c="${c}"><textPath href="#capArc" startOffset="${((a + b) * 50).toFixed(1)}%" text-anchor="middle">${t}</textPath></text>`;
+  // captions stay level (not bent along the arc), centred under each section just outside the strip
+  const cap = (a, b, c, t) => { const q = aT((a + b) / 2), x = A.cx + A.Rc * Math.cos(q), y = A.cy + A.Rc * Math.sin(q); return `<text data-c="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${t}</text>` };
   return `<div class="cw" style="height:${A.H.toFixed(1)}px"><svg class="core" width="${A.W.toFixed(1)}" height="${A.H.toFixed(1)}" viewBox="0 0 ${A.W.toFixed(1)} ${A.H.toFixed(1)}">`
-    + `<defs><path id="capArc" d="${arcLine(0, 1, A.Rc)}"/></defs>${h}`
+    + h
     + `<g class="hits">${hit(1, Z.s[0], Z.d[1], '② 색 장으로')}${hit(0, Z.n[0], Z.v[1], '① 이름 장으로')}${hit(2, Z.l[0], Z.l[1], '③ 땅 장으로')}</g>`
     + `<g class="cap">${cap(...Z.s, 'c', '설문 색')}${cap(...Z.d, 'c', '옛 색 사전')}${cap(Z.n[0], Z.v[1], 'n', '이름')}${cap(...Z.l, 'l', '땅 · 나라별 기록')}</g></svg></div>`;
 }
@@ -1804,13 +1822,15 @@ function labC(d, g) {
     h += lab(a + (i + .5) * sh, `<b>${e[0]} · ${esc(e[1])}</b> <i>${esc(nm.length > 2 ? `${nm[0]} 외 ${nm.length - 1}` : nm.join(' · '))}</i>`, '', EYRS.indexOf(e[0])) });
   return h;
 }
+// v2.10.10 (사용자 261218 "정보 위계가 난잡해서 뭐가 뭔지 모름"): three groups, each with a small heading —
+// the words the name passed through (oldest first, today's name last and bold) · the land in the name · the site the globe turned to
 function labN(d, g) {
-  const ch = d.n.ch.slice().reverse(), [a, b] = Z.n, bh = (b - a) / Math.max(1, ch.length), pl = d.n.pl;
-  let h = ch.map(([w, l], j) => lab(a + (j + .5) * bh, `<b>${esc(w)}</b> <i>${esc(l || '-')}</i>`, 'w')).join('');
-  h += pl ? lab(mid('v'), `<b class="num">${pl.rec.toLocaleString()}</b><span class="vt"><span><b>${esc(pl.ko)}</b> <i>이름 속 땅</i></span><i>${pl.unit === '섬'
-      ? `섬의 ${esc(g.ko)} 기록 · ${esc(pl.alt[0])} 기록 ${pl.alt[1]}` : `${esc(pl.ko)}의 ${esc(g.ko)} 기록 / 전체 ${pl.tot.toLocaleString()}${pl.rank ? ` · ${pl.rank}위 · 띠의 밝은 층` : ''}`}</i></span>`, 'v')
-    : lab(mid('v'), `<b>-</b> <i>이름 속 땅</i>`);
-  if (MP) { const n = sitesOf(g).length; h += lab(Z.l[0] + .06, `<i>지구가 도는 곳 · 산지 핀 ${n}곳 중 무작위 한 곳</i><br><b class="mn">${esc(MP.lab)}</b> <i>${MP.s === 'historic' ? '옛 산지' : '산지'} · 위키백과 좌표</i>`, 'm') }
+  const ch = d.n.ch, pl = d.n.pl, gh = t => `<p class="lh">${t}</p>`;
+  let h = lab(Z.n[0], gh('이름이 거쳐 온 말 · 오래된 순') + `<ol class="nch">${ch.map(([w, l], j) => `<li${j === ch.length - 1 ? ' class="now"' : ''}><b>${esc(w)}</b> <i>${esc(l || '-')}</i></li>`).join('')}</ol>`, 'g');
+  h += lab(mid('v'), gh('이름 속 땅') + (pl
+    ? `<div class="pv"><b class="num">${pl.rec.toLocaleString()}</b><span class="vt"><b>${esc(pl.ko)}의 ${esc(g.ko)} 기록 수</b><i>${pl.unit === '섬' ? `섬 기준 · ${esc(pl.alt[0])} 기록 ${pl.alt[1]}` : `전체 ${pl.tot.toLocaleString()}건 중${pl.rank ? ` · 나라별 ${pl.rank}위` : ''}`}</i></span></div>`
+    : `<p class="none">이름에 땅 이름이 없음</p>`), 'g');
+  if (MP) { const n = sitesOf(g).length; h += lab(Z.l[0] + .06, gh('지구가 돈 곳') + `<p><b class="mn">${esc(MP.lab)}</b> <i>${MP.s === 'historic' ? '옛 산지' : '산지'}</i></p><p class="ft">산지 핀 ${n}곳 중 무작위 한 곳 · 좌표 위키백과</p>`, 'g') }
   return h;
 }
 function labL(d, g) {

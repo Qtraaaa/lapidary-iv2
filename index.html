@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.10.9 (v2.10.8 + 코어 띠를 지구 아래 같은 중심의 호로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.10.10 (v2.10.9 + 호 ±35°·글자 수평 · 모듈 주소에 ?v= 붙여 옛 캐시와 안 섞이게 · ① 오른쪽 세 묶음으로 정리, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -193,6 +193,22 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .lb.v{display:flex;align-items:center;gap:.8rem}
 .lb.v .num{font-size:3rem;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .lb .mn{font-size:1.1rem;font-weight:700}
+/* v2.10.10 ① right side: three groups with a heading each */
+.lb.g{display:flex;flex-direction:column;gap:.35rem;padding-top:.7rem;border-top:1px solid var(--line);min-width:15rem}
+.lb.g:first-child{border-top:0;padding-top:0}
+.lb .lh{margin:0;font-size:.68rem;color:var(--dim);letter-spacing:.02em}
+.lb.g p{margin:0}
+.nch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem}
+.nch li b{font-size:1rem;font-weight:400;color:var(--mute)}
+.nch li i{font-size:.72rem;color:var(--dim)}
+.nch li.now b{font-size:1.35rem;font-weight:700;color:var(--ink)}
+.nch li.now i{color:var(--mute)}
+.pv{display:flex;align-items:center;gap:.7rem}
+.pv .num{font-size:2.4rem;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pv .vt b{font-size:.85rem}
+.pv .vt i{font-size:.72rem;color:var(--mute)}
+.lb .none{font-size:.85rem;color:var(--mute)}
+.lb .ft{font-size:.68rem;color:var(--dim)}
 .story.era .lb[data-s]:not(.on){opacity:.4}
 .story[data-ch="r"] .sgR .in,.story[data-ch="r"] .sgR .sv{height:100%}
 .story[data-ch="r"] .lbs{display:grid;grid-template-columns:9.5rem 1fr;gap:1.2rem;align-items:stretch;height:100%;max-height:26rem}
@@ -345,4 +361,4 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
     </dl>
   </div>
 </div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=2110"></script>
