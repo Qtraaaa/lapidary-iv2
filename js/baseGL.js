@@ -5,10 +5,10 @@
 // - which faces are drawn (every vertex facing the viewer) is still decided per face on the CPU, as before, and handed over in a small texture
 // - draw order = the 2D order: globe disc, sea by grey, land by grey; with spread shells, shell by shell (ring or disc, then its faces)
 // The 2D base stays as the fallback: no WebGL2, WebGL only in software (no graphics card: failIfMajorPerformanceCaveat), lost context, or ?base=2d in the address
-import { NL, SEAM } from './config.js?v=2114';
-import { MAP, greyV, seaV, LAYER } from './data.js?v=2114';
-import { V, L } from './state.js?v=2114';
-import { GL, GS, rot, faceVisible, lay, shade, POS } from './projection.js?v=2114';
+import { NL, SEAM } from './config.js?v=2115';
+import { MAP, greyV, seaV, LAYER } from './data.js?v=2115';
+import { V, L } from './state.js?v=2115';
+import { GL, GS, rot, faceVisible, lay, shade, POS } from './projection.js?v=2115';
 
 let wg = null, wgCv = null, wgLost = false, wgFace, wgDisc, wgVao, wgQuad, wgVisTex, wgVis, wgVisLon = NaN, wgVisLat = NaN, wgFlat, wgShell, wgNL = 0;
 const WG_VW = 1024; // face visibility texture width

@@ -1,12 +1,12 @@
 // HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
-import { CARD_MAX, TR } from './config.js?v=2114';
-import { GEMS } from './data.js?v=2114';
-import { V, S, reduce } from './state.js?v=2114';
-import { ease } from './projection.js?v=2114';
-import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2114';
-import { startFlash } from './flash.js?v=2114';
-import { kick, refresh } from './main.js?v=2114';
-import { storyOn, storyOff, storyCard } from './story.js?v=2114';
+import { CARD_MAX, TR } from './config.js?v=2115';
+import { GEMS } from './data.js?v=2115';
+import { V, S, reduce } from './state.js?v=2115';
+import { ease } from './projection.js?v=2115';
+import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2115';
+import { startFlash } from './flash.js?v=2115';
+import { kick, refresh } from './main.js?v=2115';
+import { storyOn, storyOff, storyCard } from './story.js?v=2115';
 
 const info = document.getElementById('info'), land = document.getElementById('land'), tg = document.getElementById('toggles');
 
@@ -66,7 +66,7 @@ function buildCard() {
   // v2.7.0: data-e = the story chapter(s) a part belongs to; while a chapter is open the other parts step back (CSS body[data-ch])
   r0.k.parentNode.dataset.e = 'c'; cn.lastElementChild.dataset.e = 'c';
   land.innerHTML = `<section class="cg"><h3>기록된 땅 · <span class="gn"></span></h3><p class="cd">Mindat에 이 광물이 보고된 산지와, 그 산지가 든 지질도의 면</p></section>`;
-  const cg = land.firstChild, r1 = mkRow(cg, '산지 기록'), r2 = mkRow(cg, '파편이 앉은 면'), r3 = mkRow(cg, '기록 닿은 지질 단위');
+  const cg = land.firstChild, r1 = mkRow(cg, '좌표 있는 산지 기록'), r2 = mkRow(cg, '파편이 앉은 면'), r3 = mkRow(cg, '기록 닿은 지질 단위');
   r1.k.parentNode.dataset.e = 'r'; r2.k.parentNode.dataset.e = 'l'; r3.k.parentNode.dataset.e = 'l';
   cg.insertAdjacentHTML('beforeend', ticks.replace('class="ticks"', 'class="ticks" data-e="l r"')
     + `<div class="sub" data-e="r"><div class="k"><span>산지 기록이 많은 나라</span><b>-</b></div><div class="cs" aria-hidden="true"><i></i><i></i><i></i></div><div class="cl"></div></div>`
@@ -82,7 +82,7 @@ export function show(g) {
   setText(C.nm, g.ko); setText(C.gn, g.ko); if (setHTML(C.tags, tagsOf(g))) stagger([...C.tags.children]);
   setRow(C.r0, g.n, '#8d8b88');
   setRow(C.r1, g.recs, '#8d8b88'); setRow(C.r2, fc, mix, g.S.length && !g.F.length ? '파편이 앉은 바다 면' : '파편이 앉은 면'); setRow(C.r3, g.U.size ? g.U.size : null, mix);
-  num(C.ct, g.ctot || null, '전체 '); C.seg.forEach((e, i) => { const c = g.ctot && g.cty[i]; e.style.width = c ? (c[1] / g.ctot * 100).toFixed(2) + '%' : '0%' });
+  num(C.ct, g.ctot || null, '좌표 없는 기록까지 '); C.seg.forEach((e, i) => { const c = g.ctot && g.cty[i]; e.style.width = c ? (c[1] / g.ctot * 100).toFixed(2) + '%' : '0%' });
   if (setHTML(C.cl, ctyOf(g))) stagger([...C.cl.children]);
   num(C.kr, g.ctot ? g.kr : null);
   if (setHTML(C.nr, nearOf(g))) stagger([...C.nr.children]);

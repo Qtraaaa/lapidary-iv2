@@ -1,7 +1,7 @@
 // Map faces -> globe: Equal Earth canvas coords back to lon/lat once, then orthographic projection per view
-import { NL, SHELL_D, SEAM } from './config.js?v=2114';
-import { MAP, RANK } from './data.js?v=2114';
-import { V, L } from './state.js?v=2114';
+import { NL, SHELL_D, SEAM } from './config.js?v=2115';
+import { MAP, RANK } from './data.js?v=2115';
+import { V, L } from './state.js?v=2115';
 
 // canvas (Equal Earth, EPSG:8857 scaled to a 1000-wide canvas) -> [lon, lat] in radians
 const A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, Mc = Math.sqrt(3) / 2, RE = 6371007.181;
