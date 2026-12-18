@@ -12,7 +12,7 @@
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
 import { TALE, TR, RING } from './config.js';
 import { STORY, SITES, GEMS } from './data.js';
-import { V, L, S, ctx, reduce } from './state.js';
+import { V, L, S, ctx, cv, reduce } from './state.js';
 import { GL, GS, rot, ease, trace } from './projection.js';
 import { markLayer } from './shards.js';
 import { flyTo } from './view.js';
@@ -214,9 +214,33 @@ function envSet(t) {
 }
 export function drawEnvOverlay(now) {
   if (!ENV || !SG || CH !== 2) return false;
-  const k = reduce ? 1 : Math.min(1, (now - ENV.t0) / 260);
-  ctx.save(); ctx.globalAlpha = 0.72 * k;
+  // v2.10.6: the frame time can be a little before t0; a negative alpha is ignored by the canvas (= full opacity for a frame, the flash) -> clamp at 0
+  const k = reduce ? 1 : Math.max(0, Math.min(1, (now - ENV.t0) / 450)); if (k <= 0) return true;
+  ctx.save(); ctx.globalAlpha = 0.72 * k * k;
   for (const g of ENV.gems) { ctx.beginPath(); let any = false; for (const fi of g.F) any = trace(ctx, 0, fi, true, false) || any; if (any) { ctx.fillStyle = g.rep; ctx.fill() } }
+  ctx.restore(); return k < 1;
+}
+
+// v2.10.6 (사용자 261218 "같은 보석으로 가이드라인"): while a setting is hovered, a thin dashed line in each gem's colour runs from the
+// setting's button to that gem on the arc, and the gem gets a ring and its name, drawn over the gems
+export function drawEnvGuide(now) {
+  if (!ENV || !SG || CH !== 2 || !T) return false;
+  const b = T.sh.querySelector('.ev.on'); if (!b) return false;
+  const k = reduce ? 1 : Math.max(0, Math.min(1, (now - ENV.t0) / 450)); if (k <= 0) return true;
+  const cr = cv.getBoundingClientRect(), br = (b.querySelector('b') || b).getBoundingClientRect();
+  const ax = br.right - cr.left + 10, ay = br.top + br.height / 2 - cr.top;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.globalAlpha = k; ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
+  for (const g of ENV.gems) {
+    if (!isFinite(g.cx)) continue; const dx = g.cx - ax, dy = g.cy - ay, d = Math.hypot(dx, dy), rr = (g.r || 8) + 5; if (d < rr + 4) continue;
+    const ex = g.cx - dx / d * rr, ey = g.cy - dy / d * rr, mx = (ax + ex) / 2, my = (ay + ey) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18);
+    ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = k; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(g.cx, g.cy, rr, 0, Math.PI * 2); ctx.stroke();
+    const left = g.cx < L.gx, lx = g.cx + (left ? -(rr + 6) : rr + 6);
+    ctx.font = '700 13px "Noto Sans KR",sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = left ? 'right' : 'left';
+    ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(14,14,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(g.ko, lx, g.cy); ctx.fillStyle = '#f3f2ee'; ctx.fillText(g.ko, lx, g.cy);
+  }
   ctx.restore(); return k < 1;
 }
 

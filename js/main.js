@@ -11,7 +11,7 @@ import { drawFlash } from './flash.js';
 import { pinVis, drawPins } from './pins.js';
 import { show, initHud } from './hud.js';
 import { applyView, initView } from './view.js';
-import { initStory, storyTick, drawStoryMark, drawEnvOverlay, storyLayout, storyFit } from './story.js';
+import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js';
 
 let raf = 0, viewDirty = false;
 export function kick() { if (!raf) raf = requestAnimationFrame(frame) }
@@ -34,6 +34,7 @@ function frame(now) {
   if (drawFlying(now)) busy = true;
   const PA = pinVis(); if (PA > 0.002) drawPins(PA);
   if (drawStoryMark(now)) busy = true; // v2.7.0 ① the land in the name
+  if (drawEnvGuide(now)) busy = true; // v2.10.6 ③ guide lines to the same-setting gems
   if (busy) kick();
 }
 
