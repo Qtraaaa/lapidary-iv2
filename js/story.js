@@ -10,14 +10,14 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2135';
-import { STORY, SITES, GEMS } from './data.js?v=2135';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2135';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2135';
-import { markLayer } from './shards.js?v=2135';
-import { flyTo } from './view.js?v=2135';
-import { kick } from './main.js?v=2135';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2135';
+import { TALE, TR, RING } from './config.js?v=2136';
+import { STORY, SITES, GEMS } from './data.js?v=2136';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2136';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2136';
+import { markLayer } from './shards.js?v=2136';
+import { flyTo } from './view.js?v=2136';
+import { kick } from './main.js?v=2136';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2136';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -481,10 +481,16 @@ function tlLay() {
   // v2.13.1 (사용자 261218 "확대됨에 따라 아랫부분 잘림"): labels pushed apart are then kept inside the axis — pushed back up from the bottom,
   // and when there are more than fit, the gap shrinks to what fits
   const ax = T.sv.querySelector('.ax'); if (!ax) return; const H = ax.clientHeight, O = [...ax.querySelectorAll('i')].map(el => ({ el, y: +el.dataset.y * H })).sort((a, b) => a.y - b.y);
-  if (!O.length) return; const fs = parseFloat(getComputedStyle(O[0].el.querySelector('b')).fontSize) || 12, gapPx = Math.min(fs * 1.25, H / O.length);
-  let last = -Infinity; O.forEach(o => { o.ly = Math.max(o.y, last + gapPx); last = o.ly });
-  let next = H; for (let i = O.length - 1; i >= 0; i--) { O[i].ly = Math.max(0, Math.min(O[i].ly, next)); next = O[i].ly - gapPx }
-  O.forEach(o => { o.el.style.top = o.y + 'px'; o.el.querySelector('b').style.transform = `translateY(${(o.ly - o.y).toFixed(1)}px)` });
+  if (!O.length) return; const fs = parseFloat(getComputedStyle(O[0].el.querySelector('b')).fontSize) || 12, gapPx = fs * 1.25;
+  O.forEach(o => { o.show = true });
+  if (O.length * gapPx <= H + gapPx * .5) { // all fit: push apart, then back up from the bottom
+    let last = -Infinity; O.forEach(o => { o.ly = Math.max(o.y, last + gapPx); last = o.ly });
+    let next = H - fs * .5; for (let i = O.length - 1; i >= 0; i--) { O[i].ly = Math.max(0, Math.min(O[i].ly, next)); next = O[i].ly - gapPx }
+  } else { // too many for the height: no overlap — a label only where there is room (high confidence first), the rest keep their tick and tip
+    const pick = [...O].sort((a, b) => (b.el.classList.contains('h') - a.el.classList.contains('h')) || b.y - a.y), took = [];
+    pick.forEach(o => { o.ly = Math.max(0, Math.min(H - fs * .5, o.y)); o.show = took.every(t => Math.abs(t - o.ly) >= gapPx); if (o.show) took.push(o.ly) });
+  }
+  O.forEach(o => { const b = o.el.querySelector('b'); o.el.style.top = o.y + 'px'; b.style.transform = `translateY(${(o.ly - o.y).toFixed(1)}px)`; b.style.visibility = o.show ? '' : 'hidden' });
 }
 // v2.10.0: the labels are a plain list (no core beside them to point at); only ④'s year labels still need pushing apart
 const stLay = () => { if (SG && CHS[CH][0] === 'r') tlLay() };
