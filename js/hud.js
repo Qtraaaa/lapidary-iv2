@@ -1,12 +1,12 @@
 // HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
-import { CARD_MAX, TR } from './config.js?v=2133';
-import { GEMS } from './data.js?v=2133';
-import { V, S, reduce } from './state.js?v=2133';
-import { ease } from './projection.js?v=2133';
-import { prep, aim, reproj, hasShards, landed, markLayer, palOf } from './shards.js?v=2133';
-import { startFlash } from './flash.js?v=2133';
-import { kick, refresh } from './main.js?v=2133';
-import { storyOn, storyOff, storyCard } from './story.js?v=2133';
+import { CARD_MAX, TR } from './config.js?v=2134';
+import { GEMS } from './data.js?v=2134';
+import { V, S, reduce } from './state.js?v=2134';
+import { ease } from './projection.js?v=2134';
+import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2134';
+import { startFlash } from './flash.js?v=2134';
+import { kick, refresh } from './main.js?v=2134';
+import { storyOn, storyOff, storyCard } from './story.js?v=2134';
 
 const info = document.getElementById('info'), land = document.getElementById('land'), tg = document.getElementById('toggles');
 
@@ -98,16 +98,16 @@ function hil(x, y) {
 }
 function cellsOf(g) {
   if (g.mo) return g.mo;
-  return g.mo = g.cu.map((q, qi) => {
+  return g.mo = g.cu.map(q => {
     const s = q.s, n = s.length, [cx, cy] = q.sc; let A = 0; for (let j = 0; j < n; j++) { const a = s[j], b = s[(j + 1) % n]; A += a[0] * b[1] - b[0] * a[1] }
     const ix = j => A >= 0 ? j : n - 1 - j; let j0 = 0, best = -Infinity;
     for (let m = 0; m < n; m++) { const p = s[ix(m)], c = (p[0] - cx) / (Math.hypot(p[0] - cx, p[1] - cy) || 1); if (c > best) { best = c; j0 = m } }
     const p = new Float32Array(2 * n); for (let m = 0; m < n; m++) { const v = s[ix((j0 + m) % n)]; p[2 * m] = v[0]; p[2 * m + 1] = v[1] }
     const cl = v => Math.max(0, Math.min(255, Math.round((v + 1) * 127.5)));
-    return { p, c: [1, 3, 5].map(i => parseInt(q.c.substr(i, 2), 16)), cs: q.c, h: hil(cl(cx), cl(cy)), i: qi };
+    return { p, c: [1, 3, 5].map(i => parseInt(q.c.substr(i, 2), 16)), cs: q.c, h: hil(cl(cx), cl(cy)) };
   }).sort((a, b) => a.h - b.h);
 }
-let MS = null, discId = 0, discG = null, discCv = null;
+let MS = null, discId = 0;
 function discNow(now) {
   if (!MS.from) return MS.to; const u = Math.min(1, (now - MS.t0) / TR.CARD); if (u >= 1) return MS.to;
   const k = ease(u), A = MS.from, B = MS.to, n = Math.max(A.length, B.length), o = new Array(n);
@@ -127,22 +127,16 @@ function paintDisc(cv, cells, bg) {
   for (const q of cells) { const p = q.p; x.beginPath(); x.moveTo(p[0] * k, p[1] * k); for (let j = 2; j < p.length; j += 2) x.lineTo(p[j] * k, p[j + 1] * k); x.closePath(); x.fillStyle = x.strokeStyle = q.cs; x.fill(); x.stroke() }
 }
 function discTo(cv, g) {
-  const to = cellsOf(g), now = performance.now(), id = ++discId; discG = g; discCv = cv;
+  const to = cellsOf(g), now = performance.now(), id = ++discId;
   if (!MS || reduce) { MS = { to }; paintDisc(cv, to); return }
   const from = discNow(now), ma = meanOf(from), mb = g.moMean || (g.moMean = meanOf(to)); MS = { from, to, t0: now };
   const step = t => {
     if (id !== discId) return; const c = discNow(t), u = Math.min(1, (t - now) / TR.CARD), k = ease(u);
-    paintDisc(cv, c, { c: ma.map((v, i) => (v + (mb[i] - v) * k) * 0.85), a: 0.9 * Math.sin(Math.PI * u) }); if (c !== MS.to) requestAnimationFrame(step); else discPal();
+    paintDisc(cv, c, { c: ma.map((v, i) => (v + (mb[i] - v) * k) * 0.85), a: 0.9 * Math.sin(Math.PI * u) }); if (c !== MS.to) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
 
-// v2.12.5 (사용자 261218 "색상 변경될 때 좌측 하단의 보석 색도 같이"): while ② walks the old colour dictionaries, the card's disc wears
-// the same colours as the shards on the globe (cell i takes the shard palette's colour i), and goes back to its own when the walk ends
-export function discPal() {
-  if (!MS || !discCv || !discG || MS.from && performance.now() - MS.t0 < TR.CARD) return;
-  const P = palOf(discG); paintDisc(discCv, P ? MS.to.map(q => ({ p: q.p, cs: P[q.i] || q.cs })) : MS.to);
-}
 
 // turn a gem on (shards fly out) or off (shards fly back); one gem on the globe at a time (v2.5.0):
 // turning one on sends the gem already there back to its disc first

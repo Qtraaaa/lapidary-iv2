@@ -1,17 +1,18 @@
 // Lapidary demo — entry: load data, lay out, run the frame loop
 // draw order per frame: base (globe faces) -> ring layers -> landed shards -> flash -> gems -> flying shards -> site pins (zoomed in) -> story mark (① 이름)
-import { RING, RING_PAD, MINF_WIDE, MINF_NARROW, NARROW, SEAM, TALE } from './config.js?v=2133';
-import { load, GEMS, MAP } from './data.js?v=2133';
-import { L, S, cv, ctx, reduce } from './state.js?v=2133';
-import { buildGeo } from './projection.js?v=2133';
-import { base, makeBase, renderBase } from './base.js?v=2133';
-import { initGems, place, gemVis, makeSprites, prebuildGlows, drawGem, drawRings } from './gems.js?v=2133';
-import { reproj, makeLayer, drawLanded, drawFlying } from './shards.js?v=2133';
-import { drawFlash } from './flash.js?v=2133';
-import { pinVis, drawPins } from './pins.js?v=2133';
-import { show, initHud } from './hud.js?v=2133';
-import { applyView, initView } from './view.js?v=2133';
-import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js?v=2133';
+import { RING, RING_PAD, MINF_WIDE, MINF_NARROW, NARROW, SEAM, TALE } from './config.js?v=2134';
+import { load, GEMS, MAP } from './data.js?v=2134';
+import { L, S, cv, ctx, reduce } from './state.js?v=2134';
+import { buildGeo } from './projection.js?v=2134';
+import { base, makeBase, renderBase } from './base.js?v=2134';
+import { initGems, place, gemVis, makeSprites, prebuildGlows, drawGem, drawRings } from './gems.js?v=2134';
+import { reproj, makeLayer, drawLanded, drawFlying } from './shards.js?v=2134';
+import { drawFlash } from './flash.js?v=2134';
+import { pinVis, drawPins } from './pins.js?v=2134';
+import { show, initHud } from './hud.js?v=2134';
+import { applyView, initView } from './view.js?v=2134';
+import { initKorea } from './korea.js?v=2134';
+import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js?v=2134';
 
 let raf = 0, viewDirty = false;
 export function kick() { if (!raf) raf = requestAnimationFrame(frame) }
@@ -60,6 +61,6 @@ async function start() {
   // lay out again whenever the canvas box itself changes size: the window, or on phones the bands above and below it
   // (card, fonts arriving late, shell list). The observer runs after layout and before paint, so the canvas is never shown stretched or squashed
   new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (r.width !== L.W || r.height !== L.H) layout() }).observe(cv);
-  layout(); show(GEMS[0]); initStory(); prebuildGlows();
+  layout(); show(GEMS[0]); initStory(); initKorea(); prebuildGlows();
 }
 start();

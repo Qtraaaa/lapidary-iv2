@@ -1,11 +1,11 @@
 // Shards: each gem cell flies to a map face holding a record and becomes that face's shape
 // Landed shards live on their own offscreen layer, redrawn only when the view changes or a gem leaves;
 // a gem that lands on top of the others is simply drawn over the layer. Each frame draws only the flying ones.
-import { N, NL, DUR, SEAM } from './config.js?v=2133';
-import { MAP, GEMS, RANK } from './data.js?v=2133';
-import { V, L, S, ctx } from './state.js?v=2133';
-import { pts, flatPts, shade, resample, grow, cen, ease, trace, seamPath } from './projection.js?v=2133';
-import { startFlash } from './flash.js?v=2133';
+import { N, NL, DUR, SEAM } from './config.js?v=2134';
+import { MAP, GEMS, RANK } from './data.js?v=2134';
+import { V, L, S, ctx } from './state.js?v=2134';
+import { pts, flatPts, shade, resample, grow, cen, ease, trace, seamPath } from './projection.js?v=2134';
+import { startFlash } from './flash.js?v=2134';
 
 export const hasShards = g => g.F.length > 0 || g.S.length > 0;
 
@@ -45,7 +45,7 @@ export function prep(g) {
 // v2.7.0 ② 색: for a moment the shards wear an old colour dictionary's colours for the gem's name (S.pal = { g, a, b, k }:
 // a → b blended by k, each a list of [r, g, b] or null = the gem's own survey colours). Shard of cell i takes colour i mod list length
 const hexRGB = h => [1, 3, 5].map(j => parseInt(h.substr(j, 2), 16));
-export function palOf(g) {
+function palOf(g) {
   const p = S.pal; if (!p || p.g !== g) return null;
   if (p.memo && p.memo.k === p.k && p.memo.a === p.a && p.memo.b === p.b) return p.memo.cs;
   const own = g.crgb || (g.crgb = g.cu.map(q => hexRGB(q.c))), cs = new Array(own.length);
