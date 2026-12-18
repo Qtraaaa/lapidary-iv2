@@ -95,6 +95,11 @@ export function drawGem(g, GA) {
     }
     const rr = r * 1.08; ctx.drawImage(g.spr, g.cx - rr, g.cy - rr, 2 * rr, 2 * rr);
   } else { ctx.beginPath(); ctx.arc(g.cx, g.cy, r, 0, Math.PI * 2); ctx.fillStyle = '#1b1b1e'; ctx.fill() }
+  // v2.10.7 (사용자 261218 "몇월 탄생석인지 궤도 위에서도"): the inner ring's birthstones carry their month above the disc from the start; gone on the story arcs
+  const mo = PRIMARY[g.key]; if (mo && S.tale < 0.98) {
+    ctx.globalAlpha = GA * 0.9 * (1 - S.tale); ctx.fillStyle = "#e6e3dc"; ctx.font = `600 ${L.lab}px "Noto Sans KR",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`${mo}월`, g.cx, g.cy - r - 3); ctx.globalAlpha = GA;
+  }
   const on = g.st !== 'gem', la = Math.max(0, Math.min(1, (h - 0.55) / 0.45)), al = Math.max(0.85 * g.lk, la); // lit sockets and the picked month keep their name
   if (al < 0.01) return; ctx.globalAlpha = GA * al; ctx.fillStyle = on ? '#f3f2ee' : '#d9d7d2'; ctx.font = `${g.lk > 0.5 ? 700 : 500} ${L.lab}px "Noto Sans KR",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(g.ko, g.cx, g.cy + r + 4 + (1 - la) * 3 * (on ? 0 : 1)); ctx.globalAlpha = 1;

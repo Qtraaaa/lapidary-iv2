@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.10.6 (v2.10.5 + ③ 땅: 환경에 올리면 같은 환경 보석까지 가이드라인 · 고리 · 이름, 겹침이 처음에 번쩍이던 것 고침, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.10.7 (v2.10.6 + 안쪽 궤도 탄생석 위에 몇 월인지 처음부터 표시, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -990,6 +990,11 @@ function drawGem(g, GA) {
     }
     const rr = r * 1.08; ctx.drawImage(g.spr, g.cx - rr, g.cy - rr, 2 * rr, 2 * rr);
   } else { ctx.beginPath(); ctx.arc(g.cx, g.cy, r, 0, Math.PI * 2); ctx.fillStyle = '#1b1b1e'; ctx.fill() }
+  // v2.10.7 (사용자 261218 "몇월 탄생석인지 궤도 위에서도"): the inner ring's birthstones carry their month above the disc from the start; gone on the story arcs
+  const mo = PRIMARY[g.key]; if (mo && S.tale < 0.98) {
+    ctx.globalAlpha = GA * 0.9 * (1 - S.tale); ctx.fillStyle = "#e6e3dc"; ctx.font = `600 ${L.lab}px "Noto Sans KR",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`${mo}월`, g.cx, g.cy - r - 3); ctx.globalAlpha = GA;
+  }
   const on = g.st !== 'gem', la = Math.max(0, Math.min(1, (h - 0.55) / 0.45)), al = Math.max(0.85 * g.lk, la); // lit sockets and the picked month keep their name
   if (al < 0.01) return; ctx.globalAlpha = GA * al; ctx.fillStyle = on ? '#f3f2ee' : '#d9d7d2'; ctx.font = `${g.lk > 0.5 ? 700 : 500} ${L.lab}px "Noto Sans KR",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(g.ko, g.cx, g.cy + r + 4 + (1 - la) * 3 * (on ? 0 : 1)); ctx.globalAlpha = 1;
