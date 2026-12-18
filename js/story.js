@@ -10,15 +10,15 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2132';
-import { STORY, SITES, GEMS } from './data.js?v=2132';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2132';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2132';
-import { markLayer } from './shards.js?v=2132';
-import { flyTo } from './view.js?v=2132';
-import { kick } from './main.js?v=2132';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2132';
-import { discPal } from './hud.js?v=2132';
+import { TALE, TR, RING } from './config.js?v=2133';
+import { STORY, SITES, GEMS } from './data.js?v=2133';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2133';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2133';
+import { markLayer } from './shards.js?v=2133';
+import { flyTo } from './view.js?v=2133';
+import { kick } from './main.js?v=2133';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2133';
+import { discPal } from './hud.js?v=2133';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -253,13 +253,23 @@ export function drawEnvOverlay(now) {
 
 // v2.10.6 (사용자 261218 "같은 보석으로 가이드라인"): while a setting is hovered, a thin dashed line in each gem's colour runs from the
 // setting's button to that gem on the arc, and the gem gets a ring and its name, drawn over the gems
+// v2.12.7 (사용자 261218 "가이드라인의 우선도만 높이면 될 걸"): the lines are drawn on their own layer above the arc strip, so the arc never cuts them
+let GV = null, gvOn = false;
+function guideLayer(cr) {
+  if (!GV) { GV = document.createElement('canvas'); GV.id = 'guidecv'; GV.setAttribute('aria-hidden', 'true'); GV.style.cssText = 'position:fixed;pointer-events:none;z-index:1'; T.box.after(GV) }
+  const d = L.dpr || 1, w = Math.round(cr.width * d), h = Math.round(cr.height * d);
+  if (GV.width !== w || GV.height !== h) { GV.width = w; GV.height = h }
+  Object.assign(GV.style, { left: cr.left + 'px', top: cr.top + 'px', width: cr.width + 'px', height: cr.height + 'px' });
+  const x = GV.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, cr.width, cr.height); gvOn = true; return x;
+}
+const guideOff = () => { if (gvOn && GV) { GV.getContext('2d').clearRect(0, 0, GV.width, GV.height); gvOn = false } return false };
 export function drawEnvGuide(now) {
-  if (!ENV || !SG || CH !== 2 || !T) return false;
-  const b = T.sh.querySelector('.ev.on'); if (!b) return false;
-  const k = reduce ? 1 : Math.max(0, Math.min(1, (now - ENV.t0) / 450)); if (k <= 0) return true;
+  if (!ENV || !SG || CH !== 2 || !T) return guideOff();
+  const b = T.sh.querySelector('.ev.on'); if (!b) return guideOff();
+  const k = reduce ? 1 : Math.max(0, Math.min(1, (now - ENV.t0) / 450)); if (k <= 0) { guideOff(); return true }
   const cr = cv.getBoundingClientRect(), br = (b.querySelector('b') || b).getBoundingClientRect();
   const sr = T.sh.getBoundingClientRect(), ax = Math.max(br.right, sr.right) - cr.left + 10, ay = br.top + br.height / 2 - cr.top;
-  ctx.save(); ctx.lineCap = 'round';
+  const ctx = guideLayer(cr); ctx.save(); ctx.lineCap = 'round';
   // v2.11.5 (사용자 261218 "ui 다 가린다"): the lines pass behind every text and panel — cut out of the drawing with an even-odd clip
   ctx.beginPath(); ctx.rect(0, 0, cr.width, cr.height);
   const HO = [], hole = (el, p = 6) => { if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const h = [r.left - cr.left - p, r.top - cr.top - p, r.width + 2 * p, r.height + 2 * p]; HO.push(h); ctx.rect(...h) };
@@ -267,44 +277,16 @@ export function drawEnvGuide(now) {
   document.querySelectorAll('#coach, #guide.on, #more.on, .hud, #ipanel').forEach(e => hole(e));
   T.L.querySelectorAll('.sk, .sl, .ss').forEach(e => hole(e)); hole(T.sh, 3);
   if (!T.R.classList.contains('gone')) T.R.querySelectorAll('.lb, .tlv, .sites').forEach(e => hole(e));
-  // v2.11.12 (사용자 261218 "가이드라인 잘림"): the arc strip is cut out by its own ring sector, not its whole bounding box
-  const sv = T.sb.querySelector('.core'); let SC = null;
-  if (A && sv && !T.B.classList.contains('gone')) { const q = sv.getBoundingClientRect(), ox = q.left - cr.left + A.cx, oy = q.top - cr.top + A.cy, a0 = Math.PI / 2 - A.half - .02, a1 = Math.PI / 2 + A.half + .02, r0 = A.Ri - 4, r1 = A.Rc + 18;
-    SC = { ox, oy, a0, a1, r0, r1 };
-    ctx.moveTo(ox + r1 * Math.cos(a0), oy + r1 * Math.sin(a0)); ctx.arc(ox, oy, r1, a0, a1); ctx.lineTo(ox + r0 * Math.cos(a1), oy + r0 * Math.sin(a1)); ctx.arc(ox, oy, r0, a1, a0, true); ctx.closePath() }
   ctx.clip('evenodd');
-  // v2.12.1 (사용자 261218 "호가 아직도 가이드라인 자름"): a line that would cross the arc strip goes round its nearer tip instead of vanishing under it
-  const inSC = (x, y, m = 12) => { if (!SC) return false; const dx = x - SC.ox, dy = y - SC.oy, r = Math.hypot(dx, dy); if (r < SC.r0 - m || r > SC.r1 + m) return false; let a = Math.atan2(dy, dx); if (a < -Math.PI / 2) a += Math.PI * 2; const mg = m / Math.max(r, 1); return a > SC.a0 - mg && a < SC.a1 + mg };
-  const cut = (x0, y0, x1, y1) => { for (let i = 1; i < 48; i++) { const t = i / 48; if (inSC(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return true } return false };
-  const polar = (a, r) => [SC.ox + r * Math.cos(a), SC.oy + r * Math.sin(a)];
-  const route = (x1, y1, force) => { // waypoints from the start to (x1, y1) round the arc, or null for a straight run
-    if (!SC || !force && !cut(ax, ay, x1, y1)) return null; const rO = SC.r1 + 16, ga = Math.atan2(y1 - SC.oy, x1 - SC.ox), gr = Math.hypot(x1 - SC.ox, y1 - SC.oy);
-    let best = null;
-    for (const side of [1, -1]) { // 1 = left tip (a1), -1 = right tip (a0)
-      const tip = side > 0 ? SC.a1 + .12 : SC.a0 - .12, rIn = gr < SC.r0 ? SC.r0 - 16 : rO, P = [polar(tip, (SC.r0 + SC.r1) / 2)];
-      let a = tip, ok = false;
-      for (let i = 0; i < 40; i++) { const [px, py] = polar(a, rIn); if (i) P.push([px, py]); if (!cut(px, py, x1, y1)) { ok = true; break } a -= side * .1 }
-      if (!ok) continue; let ln = 0, px = ax, py = ay, bad = false;
-      for (const [qx, qy] of P) { if (cut(px, py, qx, qy)) bad = true; ln += Math.hypot(qx - px, qy - py); px = qx; py = qy }
-      ln += Math.hypot(x1 - px, y1 - py); if (bad) ln += 1e4; if (!best || ln < best.ln) best = { P, ln };
-    }
-    return best ? best.P : null;
-  };
   // the names keep clear of the panels, of every circled gem and of the names already set
   const LB = [], OB = GEMS.filter(g => isFinite(g.cx)).map(g => [g.cx, g.cy, (g.r || 8) + (ENV.gems.includes(g) ? 7 : 3)]);
-  const free = (x, y, w, h) => !hit(x, y, w, h) && !LB.some(([a, b, c, d]) => x < a + c + 3 && x + w + 3 > a && y < b + d + 2 && y + h + 2 > b) && !OB.some(([cx, cy, r]) => Math.hypot(Math.max(x - cx, 0, cx - x - w), Math.max(y - cy, 0, cy - y - h)) < r) && !inSC(x + w / 2, y + h / 2, 0) && x > 2 && y > 2 && x + w < cr.width - 2 && y + h < cr.height - 2;
+  const free = (x, y, w, h) => !hit(x, y, w, h) && !LB.some(([a, b, c, d]) => x < a + c + 3 && x + w + 3 > a && y < b + d + 2 && y + h + 2 > b) && !OB.some(([cx, cy, r]) => Math.hypot(Math.max(x - cx, 0, cx - x - w), Math.max(y - cy, 0, cy - y - h)) < r) && x > 2 && y > 2 && x + w < cr.width - 2 && y + h < cr.height - 2;
   ctx.globalAlpha = k; ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
   for (const g of ENV.gems) {
     if (!isFinite(g.cx)) continue; const dx = g.cx - ax, dy = g.cy - ay, d = Math.hypot(dx, dy), rr = (g.r || 8) + 5; if (d < rr + 4) continue;
-    // v2.12.6 (사용자 261218 "아직도 잘린다"): the bent line itself is tested along its length, not only the straight chord
-    const ex0 = g.cx - dx / d * rr, ey0 = g.cy - dy / d * rr, mx0 = (ax + ex0) / 2, my0 = (ay + ey0) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18);
-    let curveHit = false; for (let i = 1; i < 64 && !curveHit; i++) { const t = i / 64, u = 1 - t; curveHit = inSC(u * u * ax + 2 * u * t * mx0 + t * t * ex0, u * u * ay + 2 * u * t * my0 + t * t * ey0) }
-    const W = curveHit && cut(ax, ay, ex0, ey0) ? route(g.cx, g.cy, true) : null; // a straight chord that clears the arc beats a detour
-    ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]); ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(ax, ay);
-    if (W) { const [lx0, ly0] = W[W.length - 1], qx = g.cx - lx0, qy = g.cy - ly0, qd = Math.hypot(qx, qy) || 1; W.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(g.cx - qx / qd * rr, g.cy - qy / qd * rr) }
-    else if (curveHit && !cut(ax, ay, ex0, ey0)) ctx.lineTo(ex0, ey0); // no way round: the straight chord, which clears the arc
-    else ctx.quadraticCurveTo(mx0, my0, ex0, ey0);
+    const ex = g.cx - dx / d * rr, ey = g.cy - dy / d * rr, mx = (ax + ex) / 2, my = (ay + ey) / 2 - Math.sign(dy || 1) * Math.min(80, d * 0.18);
+    ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, ex, ey);
     ctx.stroke(); ctx.setLineDash([]);
     ctx.globalAlpha = k; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(g.cx, g.cy, rr, 0, Math.PI * 2); ctx.stroke();
     // the name goes on the side away from the globe, else the other side, else it is left out (never half under a panel)
