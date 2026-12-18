@@ -42,6 +42,7 @@ export function initStory() {
     L: box.querySelector('.sgL'), R: box.querySelector('.sgR'), B: box.querySelector('.sgB'), sb: box.querySelector('.sb'), iL: box.querySelector('.sgL .in'), iR: box.querySelector('.sgR .in'), sk: box.querySelector('.sk'), sh: box.querySelector('.sh'), sl: box.querySelector('.sl'), ss: box.querySelector('.ss'), sv: box.querySelector('.sv') };
   T.tabs.forEach(b => { b.onclick = () => storyGo(+b.dataset.i) });
   T.sb.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) storyGo(+b.dataset.go) }); // v2.9.0: core sections
+  T.sb.addEventListener('keydown', e => { const b = e.target.closest('[data-go]'); if (b && (e.key === 'Enter' || e.key === ' ')) { storyGo(+b.dataset.go); e.preventDefault() } });
   T.pv.onclick = () => storyStep(-1); T.nx.onclick = () => storyStep(1);
   // ③ setting buttons: hover / focus shows the overlay, leaving clears it; a press toggles it (touch)
   const evOf = e => e.target.closest && e.target.closest('.ev:not([disabled])');
@@ -79,11 +80,13 @@ export function storyLayout() {
   put(T.L, x0, xl, bb[0], bb[1]); put(T.R, xr, x1, bb[0], bb[1]);
   // the core strip: centred under the globe, CORE_W globe radii wide (less if the bottom cards come closer), GAP below the globe
   // as far as ④ zooms it (PIN_Z), so the strip stays clear in every chapter
-  const bw = Math.max(0, Math.min(L.R0 * TALE.CORE_W, 2 * Math.min(L.cx0 - bl.right, br.left - L.cx0) - 2 * pad)), by = L.cy0 + L.R0 * TALE.PIN_Z + gap;
-  Object.assign(T.B.style, { left: (L.cx0 - bw / 2) + 'px', width: bw + 'px', top: by + 'px' });
+  // v2.10.9: the arc round the globe's centre (arcGeo); the box is the arc's bounding box, rebuilt when its size changes
+  const G = arcGeo(), bx = L.cx0 - G.cx, by = L.cy0 - G.cy;
+  Object.assign(T.B.style, { left: bx + 'px', width: G.W + 'px', top: by + 'px' });
+  if (SG && STORY[SG.key] && (!A || Math.abs(A.W - G.W) > .5 || Math.abs(A.Rin - G.Rin) > .5)) { T.sb.innerHTML = coreSvg(STORY[SG.key], SG); T.sb.querySelectorAll('.hits [data-go]').forEach(b => b.setAttribute('aria-current', +b.dataset.go === CH)) }
   stLay();
   // natural sizes (layout boxes, not affected by the fit transform)
-  stGeo = { gap, x0, x1, xl, xr, L: { b: bb, h: T.iL.offsetHeight }, R: { b: bb, h: T.iR.offsetHeight }, B: { x0: L.cx0 - bw / 2, x1: L.cx0 + bw / 2, y0: by, y1: by + T.B.offsetHeight } }; stFitKey = ''; storyFit();
+  stGeo = { gap, x0, x1, xl, xr, L: { b: bb, h: T.iL.offsetHeight }, R: { b: bb, h: T.iR.offsetHeight }, B: { x0: bx, x1: bx + G.W, y0: by, y1: by + G.H, Ri: G.Ri } }; stFitKey = ''; storyFit();
 }
 // every frame (main.js) and after each layout: one side = the content's vertical span, the globe's half-width there, the room left beside it
 export function storyFit() {
@@ -99,8 +102,8 @@ export function storyFit() {
   };
   side(T.L, T.iL, stGeo.L, true); side(T.R, T.iR, stGeo.R, false);
   // the strip stays put and fades out while the globe (zoomed or moved) covers it or it runs off the bottom
-  const B = stGeo.B, nx = Math.max(B.x0, Math.min(L.gx, B.x1)), ny = Math.max(B.y0, Math.min(L.gy, B.y1));
-  T.B.classList.toggle('gone', B.x1 - B.x0 < 120 || Math.hypot(nx - L.gx, ny - L.gy) < L.gR + 4 || B.y1 > L.H - 6);
+  const B = stGeo.B, off = Math.hypot(L.gx - L.cx0, L.gy - L.cy0);
+  T.B.classList.toggle('gone', B.x1 - B.x0 < 120 || L.gR + off + 4 > B.Ri || L.cy0 + B.Ri > L.H - 6);
   S.stageVis = !(T.L.classList.contains('gone') && T.R.classList.contains('gone')); // pins.js: no label columns under a visible stage
 }
 // the card follows the pointer; the story stays with the lit gem and steps back while the card shows another one
@@ -308,13 +311,37 @@ function strata(g, d) { // land strata: [{v, y0, y1, k}] in core units; k = rank
   if (pl && pl.rec > 0) { pi = pl.rank ? pl.rank - 1 : -1; if (cc[pi] !== pl.rec) pi = cc.indexOf(pl.rec) }
   return { tot, out, pi };
 }
-const rect = (y, h, f) => `<rect x="0" y="${y.toFixed(2)}" width="60" height="${(h + .6).toFixed(2)}" fill="${f}"/>`;
+// v2.10.9 (사용자 261218 "모든 UI가 원형 환인데 얘 혼자 직선"): the strip is bent into an arc round the globe's centre, under it.
+// Strip units are kept (length 0–ZH left → right, thickness 0–60 inside → outside) and mapped to angle and radius; A = the arc (arcGeo)
+let A = null;
+function arcGeo() {
+  const phone = matchMedia('(max-width:760px)').matches, th = 38, capG = 17, ind = 8;
+  let Rin, half;
+  if (phone || !L.R0) { const w = Math.max(240, (T && T.B.clientWidth) || 340); Rin = w * 1.1; half = Math.min(0.6, (w * 0.46) / (Rin + th / 2)) }
+  else {
+    const rr = q => document.querySelector(q).getBoundingClientRect(), bl = rr('.hud.bl'), br = rr('.hud.br'), pad = 22;
+    Rin = L.R0 * TALE.PIN_Z + L.R0 * TALE.GAP;
+    const bw = Math.max(0, Math.min(L.R0 * TALE.CORE_W, 2 * Math.min(L.cx0 - bl.right, br.left - L.cx0) - 2 * pad));
+    half = Math.min(Math.PI / 3, bw / 2 / (Rin + th / 2));
+  }
+  const Rc = Rin + th + capG, W = 2 * (Rc * Math.sin(half) + 44), cy = 4 - (Rin - ind) * Math.cos(half), H = cy + Rc + 8;
+  return { phone, Rin, th, Rc, Ri: Rin - ind, half, W, H, cx: W / 2, cy };
+}
+const aT = u => Math.PI / 2 + A.half - 2 * A.half * u; // 0 = left end, 1 = right end
+const aP = (r, t) => `${(A.cx + r * Math.cos(t)).toFixed(2)} ${(A.cy + r * Math.sin(t)).toFixed(2)}`;
+function sector(u0, u1, r0, r1) {
+  const ta = aT(u1), tb = aT(u0), lg = tb - ta > Math.PI ? 1 : 0;
+  return `M${aP(r1, ta)}A${r1.toFixed(2)} ${r1.toFixed(2)} 0 ${lg} 1 ${aP(r1, tb)}L${aP(r0, tb)}A${r0.toFixed(2)} ${r0.toFixed(2)} 0 ${lg} 0 ${aP(r0, ta)}Z`;
+}
+const arcLine = (u0, u1, r) => `M${aP(r, aT(u0))}A${r.toFixed(2)} ${r.toFixed(2)} 0 0 0 ${aP(r, aT(u1))}`;
+// one band: along the strip from y to y + h (0–ZH), across from x to x + w (0–60); a hair longer so neighbours meet without seams
+const rect = (y, h, f, x = 0, w = 60) => `<path d="${sector(Math.max(0, y / ZH), Math.min(1, (y + h + .6) / ZH), A.Rin + A.th * x / 60, A.Rin + A.th * (x + w) / 60)}" fill="${f}"/>`;
 const dictsOf = d => d.c.er.slice().sort((p, q) => q[0] - p[0]);
 function coreSvg(d, g) {
-  const Y = k => Z[k].map(v => v * ZH); let h = '';
+  A = arcGeo(); const Y = k => Z[k].map(v => v * ZH); let h = '';
   // ② survey: the gem's own colour cells as short laminae, three to a row (grey placeholders = no colour sample yet, as on the disc)
   { const [a, b] = Y('s'), cs = g.cells.map(c => c.c), st = Math.max(1, Math.ceil(cs.length / 150)), pick = cs.filter((_, i) => i % st === 0), n = pick.length, rows = Math.ceil(n / 3), hh = (b - a) / rows;
-    h += `<g data-c="c" data-s="5">${pick.map((c, i) => `<rect x="${(i % 3) * 20}" y="${(a + Math.floor(i / 3) * hh).toFixed(2)}" width="20.6" height="${(hh + .6).toFixed(2)}" fill="${c}"/>`).join('')}</g>` }
+    h += `<g data-c="c" data-s="5">${pick.map((c, i) => rect(a + Math.floor(i / 3) * hh, hh, c, (i % 3) * 20, 20.6)).join('')}</g>` }
   // ② old dictionaries, youngest on top, each dictionary's colour names as thin bands
   { const [a, b] = Y('d'), er = dictsOf(d), sh = (b - a) / Math.max(1, er.length);
     h += er.length ? er.map((e, i) => { const y0 = a + i * sh, bh = sh / e[2].length; return `<g data-c="c" data-s="${EYRS.indexOf(e[0])}">${e[2].map((c, j) => rect(y0 + j * bh, bh, c[1])).join('')}</g>` }).join('')
@@ -328,12 +355,13 @@ function coreSvg(d, g) {
     if (!S.tot) h += `<g data-c="l">${rect(a, b - a, '#1b1b1c')}</g>`;
     else { h += `<g data-c="l">${S.out.map((o, j) => rect(o.y0, o.y1 - o.y0, o.k < 0 ? '#252527' : ROCK[j % ROCK.length])).join('')}</g>`;
       const p = S.out[S.pi]; if (p) h += `<g data-c="n l">${rect(p.y0, Math.max(p.y1 - p.y0, 5), PAPER[0])}</g>` } }
-  // v2.10.0: drawn as before (top → bottom) and laid on its side: the core's top (2010 survey) on the left, the land on the right
-  const hit = (go, a, b, t) => `<button type="button" data-go="${go}" style="left:${(a * 100).toFixed(1)}%;width:${((b - a) * 100).toFixed(1)}%" aria-label="${t}"></button>`;
-  const cap = (a, b, c, t) => `<span data-c="${c}" style="left:${((a + b) * 50).toFixed(1)}%">${t}</span>`;
-  return `<div class="cw"><svg class="core" viewBox="0 0 ${ZH} 60" preserveAspectRatio="none" aria-hidden="true"><g transform="matrix(0 1 1 0 0 0)">${h}</g></svg>`
-    + `<div class="hits">${hit(1, Z.s[0], Z.d[1], '② 색 장으로')}${hit(0, Z.n[0], Z.v[1], '① 이름 장으로')}${hit(2, Z.l[0], Z.l[1], '③ 땅 장으로')}</div></div>`
-    + `<div class="cap">${cap(...Z.s, 'c', '설문 색')}${cap(...Z.d, 'c', '옛 색 사전')}${cap(Z.n[0], Z.v[1], 'n', '이름')}${cap(...Z.l, 'l', '땅 · 나라별 기록')}</div>`;
+  // v2.10.9: press areas = the sections' sectors (a line inside the arc marks the open chapter); captions follow an arc outside the strip
+  const hit = (go, a, b, t) => `<g class="hb" data-go="${go}" tabindex="0" role="button" aria-label="${t}"><path class="hz" d="${sector(a, b, A.Ri - 6, A.Rin + A.th + 4)}"/><path class="ind" d="${arcLine(a + .004, b - .004, A.Ri)}"/></g>`;
+  const cap = (a, b, c, t) => `<text data-c="${c}"><textPath href="#capArc" startOffset="${((a + b) * 50).toFixed(1)}%" text-anchor="middle">${t}</textPath></text>`;
+  return `<div class="cw" style="height:${A.H.toFixed(1)}px"><svg class="core" width="${A.W.toFixed(1)}" height="${A.H.toFixed(1)}" viewBox="0 0 ${A.W.toFixed(1)} ${A.H.toFixed(1)}">`
+    + `<defs><path id="capArc" d="${arcLine(0, 1, A.Rc)}"/></defs>${h}`
+    + `<g class="hits">${hit(1, Z.s[0], Z.d[1], '② 색 장으로')}${hit(0, Z.n[0], Z.v[1], '① 이름 장으로')}${hit(2, Z.l[0], Z.l[1], '③ 땅 장으로')}</g>`
+    + `<g class="cap">${cap(...Z.s, 'c', '설문 색')}${cap(...Z.d, 'c', '옛 색 사전')}${cap(Z.n[0], Z.v[1], 'n', '이름')}${cap(...Z.l, 'l', '땅 · 나라별 기록')}</g></svg></div>`;
 }
 // labels: [y (0–1 of the core), html, data-s]; v2.10.0: a plain list in the core's order (top → bottom), y kept only for that order
 const lab = (y, html, cls = '', s = null) => `<div class="lb ${cls}" data-y="${y.toFixed(4)}"${s === null ? '' : ` data-s="${s}"`}>${html}</div>`;
@@ -398,7 +426,7 @@ function paint() {
   if (T.coreKey !== g.key) { T.sb.innerHTML = d ? coreSvg(d, g) : ''; T.sv.innerHTML = d ? '<div class="lbs"></div>' : ''; T.coreKey = g.key; fresh = true }
   const cl = T.sv.querySelector('.lbs');
   if (cl) cl.innerHTML = c === 'n' ? labN(d, g) : c === 'c' ? labC(d, g) : c === 'l' ? labL(d, g) : labR(d, g);
-  T.sb.querySelectorAll('.hits button').forEach(b => b.setAttribute('aria-current', +b.dataset.go === CH));
+  T.sb.querySelectorAll('.hits [data-go]').forEach(b => b.setAttribute('aria-current', +b.dataset.go === CH));
   T.sl.textContent = q && q.t ? q.t : '-';
   T.ss.innerHTML = q && q.t ? `${esc(q.s)} · <span title="신뢰도 ${CFW[q.c][1]}">${CFW[q.c][0]} ${CFW[q.c][1]}</span>` : '';
   stLay();
