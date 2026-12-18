@@ -10,13 +10,13 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2123';
-import { STORY, SITES, GEMS } from './data.js?v=2123';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2123';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2123';
-import { markLayer } from './shards.js?v=2123';
-import { flyTo } from './view.js?v=2123';
-import { kick } from './main.js?v=2123';
+import { TALE, TR, RING } from './config.js?v=2124';
+import { STORY, SITES, GEMS } from './data.js?v=2124';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2124';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2124';
+import { markLayer } from './shards.js?v=2124';
+import { flyTo } from './view.js?v=2124';
+import { kick } from './main.js?v=2124';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '이 보석이 생기는 환경', '기록의 역사']; // v2.11.2 chapter kicker
@@ -260,7 +260,10 @@ export function drawEnvGuide(now) {
   document.querySelectorAll('#coach, #guide.on, #more.on, .hud, #ipanel').forEach(e => hole(e));
   T.L.querySelectorAll('.sk, .sl, .ss').forEach(e => hole(e)); hole(T.sh, 3);
   if (!T.R.classList.contains('gone')) T.R.querySelectorAll('.lb, .tlv, .sites').forEach(e => hole(e));
-  if (!T.B.classList.contains('gone')) T.sb.querySelectorAll('.core').forEach(e => hole(e, 2));
+  // v2.11.12 (사용자 261218 "가이드라인 잘림"): the arc strip is cut out by its own ring sector, not its whole bounding box
+  const sv = T.sb.querySelector('.core');
+  if (A && sv && !T.B.classList.contains('gone')) { const q = sv.getBoundingClientRect(), ox = q.left - cr.left + A.cx, oy = q.top - cr.top + A.cy, a0 = Math.PI / 2 - A.half - .02, a1 = Math.PI / 2 + A.half + .02, r0 = A.Ri - 4, r1 = A.Rc + 18;
+    ctx.moveTo(ox + r1 * Math.cos(a0), oy + r1 * Math.sin(a0)); ctx.arc(ox, oy, r1, a0, a1); ctx.lineTo(ox + r0 * Math.cos(a1), oy + r0 * Math.sin(a1)); ctx.arc(ox, oy, r0, a1, a0, true); ctx.closePath() }
   ctx.clip('evenodd');
   ctx.globalAlpha = k; ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
   for (const g of ENV.gems) {
