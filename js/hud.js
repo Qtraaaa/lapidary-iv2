@@ -1,11 +1,10 @@
-// HUD (HTML, four corners): gem card, gem toggles, rock-shell list, "자세히" popup, off button
-import { NL, LKO, SW, CARD_MAX, SHELL_MS, FOCUS_MS, TR } from './config.js';
+// HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
+import { CARD_MAX, TR } from './config.js';
 import { GEMS } from './data.js';
 import { V, S, reduce } from './state.js';
-import { POS, POST, ease } from './projection.js';
+import { ease } from './projection.js';
 import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js';
 import { startFlash } from './flash.js';
-import { renderBase } from './base.js';
 import { kick, refresh } from './main.js';
 import { storyOn, storyOff, storyCard } from './story.js';
 
@@ -162,32 +161,8 @@ export function initHud() {
   const byKey = k => GEMS.find(x => x.key === k);
   // card: "같은 땅" chips jump to that gem (still one gem on the globe at a time)
   land.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) toggle(byKey(b.dataset.k), true) });
-  // rock shells: list in the top-right corner, click lifts that layer outermost
-  const lk = document.getElementById('lk');
-  const lkb = LKO.map((t, ly) => {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.innerHTML = `<i style="background:${SW[ly]}"></i>${t}`;
-    if (ly === NL - 1) b.disabled = true; else b.onclick = () => setFocus(ly); lk.appendChild(b); return b;
-  });
-  function setFocus(ly) {
-    V.focus = V.focus === ly ? -1 : ly; lkb.forEach((b, i) => b.setAttribute('aria-pressed', i === V.focus));
-    const rest = [...Array(NL - 1).keys()].filter(i => i !== V.focus); const seq = V.focus >= 0 ? [V.focus, ...rest] : rest; seq.forEach((l, i) => POST[l] = i); POST[NL - 1] = NL - 1;
-    const from = POS.slice(), t0 = performance.now();
-    const step = now => { const u = reduce ? 1 : Math.min(1, (now - t0) / FOCUS_MS), k = ease(u); for (let i = 0; i < NL; i++)POS[i] = from[i] + (POST[i] - from[i]) * k; renderBase(); reproj(); kick(); if (u < 1) requestAnimationFrame(step) };
-    requestAnimationFrame(step);
-  }
-  function animEx() {
-    const t0 = performance.now(), e0 = V.e, e1 = V.ex;
-    const step = now => { const u = Math.min(1, (now - t0) / SHELL_MS); V.e = e0 + (e1 - e0) * ease(u); renderBase(); reproj(); kick(); if (u < 1) requestAnimationFrame(step) };
-    reduce ? (V.e = e1, refresh()) : requestAnimationFrame(step);
-  }
-  const shellBtn = document.getElementById('shells');
-  shellBtn.onclick = () => {
-    if (V.focus >= 0) { V.focus = -1; lkb.forEach(b => b.setAttribute('aria-pressed', false)); for (let i = 0; i < NL; i++) { POS[i] = i; POST[i] = i } }
-    V.ex = V.ex ? 0 : 1; lk.classList.toggle('on', !!V.ex); shellBtn.setAttribute('aria-pressed', !!V.ex); setText(shellBtn, V.ex ? '껍질 합치기' : '암석 껍질(베타)'); if (V.ex) stagger(lkb); animEx();
-  };
   // "자세히": short table popup
   const moreBtn = document.getElementById('moreBtn'), more = document.getElementById('more');
   moreBtn.onclick = () => { const on = more.classList.toggle('on'); moreBtn.setAttribute('aria-expanded', on) };
-  addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('on')) { more.classList.remove('on'); moreBtn.setAttribute('aria-expanded', false) } });
-  document.getElementById('none').onclick = () => GEMS.forEach(g => toggle(g, false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('on')) { more.classList.remove('on'); moreBtn.setAttribute('aria-expanded', false); e.preventDefault() } });
 }

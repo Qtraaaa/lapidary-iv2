@@ -1,5 +1,6 @@
 // View: zoom about the globe centre only (no panning), drag to rotate, click a gem; the HUD is HTML and stays put
-import { ZMIN, ZMAX, ZOOM_SETTLE, ZOOM_BTN, ZOOM_KEY, ZOOM_DBL, WHEEL, WHEEL_PINCH, TR, TALE } from './config.js';
+import { ZMIN, ZMAX, ZOOM_SETTLE, ZOOM_BTN, ZOOM_KEY, ZOOM_DBL, WHEEL, WHEEL_PINCH, TR, TALE, LON0, LAT0 } from './config.js';
+import { GEMS } from './data.js';
 import { V, L, S, cv, reduce } from './state.js';
 import { makeSprites, hitGem } from './gems.js';
 import { show, toggle } from './hud.js';
@@ -45,6 +46,15 @@ export function flyTo(lon, lat, z, ms = TALE.FLY) {
   requestAnimationFrame(step);
 }
 
+// v2.10.2 (사용자 261218): back to the first screen = every gem off, "자세히" closed, globe back to its first turn at 100%.
+// The title, a press on the empty space outside the globe, or Esc does it (the corner "끄기" button is gone)
+export function home() {
+  GEMS.forEach(g => toggle(g, false));
+  const more = document.getElementById('more'); if (more.classList.contains('on')) { more.classList.remove('on'); document.getElementById('moreBtn').setAttribute('aria-expanded', false) }
+  S.last = GEMS[0]; show(GEMS[0]); // the card the page opens with
+  flyTo(LON0, LAT0, 1);
+}
+
 const inGlobe = (x, y) => Math.hypot(x - L.gx, y - L.gy) < L.gR;
 const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
 
@@ -76,11 +86,14 @@ export function initView() {
     if (drag) { drag = null; if (moved) return }
     if (moved) return; const [x, y] = xy(e), g = hitGem(x, y); if (e.pointerType !== 'mouse') S.hover = g || null; if (g) toggle(g);
     else if (inGlobe(x, y)) { clearTimeout(clickT); clickT = setTimeout(() => storyStep(1), TALE.CLICK) }
+    else home();
   });
   cv.addEventListener('dblclick', e => { clearTimeout(clickT); const [x, y] = xy(e); if (!hitGem(x, y)) zoomAt(ZOOM_DBL, true) });
   // zoom buttons (HUD, bottom-right) and keys + - 0
   document.getElementById('zin').onclick = () => zoomAt(ZOOM_BTN, true);
   document.getElementById('zout').onclick = () => zoomAt(1 / ZOOM_BTN, true);
   document.getElementById('zfit').onclick = zoomFit;
+  document.getElementById('home').onclick = home;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.getElementById('more').classList.contains('on')) { home(); return } });
   addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.key === '+' || e.key === '=') zoomAt(ZOOM_KEY, true); else if (e.key === '-' || e.key === '_') zoomAt(1 / ZOOM_KEY, true); else if (e.key === '0') zoomFit() });
 }
