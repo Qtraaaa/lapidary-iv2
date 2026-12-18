@@ -10,14 +10,14 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2137';
-import { STORY, SITES, GEMS } from './data.js?v=2137';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2137';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2137';
-import { markLayer } from './shards.js?v=2137';
-import { flyTo } from './view.js?v=2137';
-import { kick } from './main.js?v=2137';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2137';
+import { TALE, TR, RING } from './config.js?v=2138';
+import { STORY, SITES, GEMS } from './data.js?v=2138';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2138';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2138';
+import { markLayer } from './shards.js?v=2138';
+import { flyTo } from './view.js?v=2138';
+import { kick } from './main.js?v=2138';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2138';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -490,7 +490,11 @@ function tlLay() {
     const pick = [...O].sort((a, b) => (b.el.classList.contains('h') - a.el.classList.contains('h')) || b.y - a.y), took = [];
     pick.forEach(o => { o.ly = Math.max(0, Math.min(H - fs * .5, o.y)); o.show = took.every(t => Math.abs(t - o.ly) >= gapPx); if (o.show) took.push(o.ly) });
   }
-  O.forEach(o => { const b = o.el.querySelector('b'); o.el.style.top = o.y + 'px'; b.style.transform = `translateY(${(o.ly - o.y).toFixed(1)}px)`; b.style.visibility = o.show ? '' : 'hidden' });
+  // v2.13.4 (사용자 261218 "1500이랑 2009가 같은 높이로 보임 · 대각선으로 선을 끌고 오기"): a leader runs from each tick's end to its pushed label
+  O.forEach(o => { const b = o.el.querySelector('b'); o.el.style.top = o.y + 'px'; b.style.transform = `translateY(${(o.ly - o.y).toFixed(1)}px)`; b.style.visibility = o.show ? '' : 'hidden';
+    let ld = o.el.querySelector('.ld'); if (!ld) { ld = document.createElement('s'); ld.className = 'ld'; o.el.prepend(ld) }
+    const x0 = o.el.offsetWidth + 2, x1 = b.offsetLeft - 1, dy = o.ly - o.y, len = Math.hypot(x1 - x0, dy);
+    ld.style.cssText = o.show && len > 2 ? `left:${x0}px;width:${len.toFixed(1)}px;transform:rotate(${Math.atan2(dy, x1 - x0).toFixed(4)}rad)` : 'display:none' });
 }
 // v2.10.0: the labels are a plain list (no core beside them to point at); only ④'s year labels still need pushing apart
 const stLay = () => { if (SG && CHS[CH][0] === 'r') tlLay() };
