@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.11.6 (③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.11.7 (카드 이름표 칸 5.4 → 8.4rem: 긴 이름표가 막대에 겹치던 것 | v2.11.6 = ③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -58,13 +58,13 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .tag{border:1px solid #333336;border-radius:999px;padding:.05em .6em;color:var(--ink);font-size:.72rem;white-space:nowrap}
 .tag.m{color:var(--mute)}
 .tag.g{border-style:dashed;color:var(--mute)}
-.row{display:grid;grid-template-columns:5.4rem 1fr 3.6rem;align-items:center;gap:.55rem;height:1.45rem}
+.row{display:grid;grid-template-columns:8.4rem 1fr 3.6rem;align-items:center;gap:.55rem;height:1.45rem}
 .row .k{color:var(--mute);white-space:nowrap}
 .bar{position:relative;height:.4rem;background:var(--track);border-radius:3px}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
 .bar u{position:absolute;top:-2px;bottom:-2px;width:1px;background:#3a3a3e}
 .row .v{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
-.ticks{display:grid;grid-template-columns:5.4rem 1fr 3.6rem;gap:.55rem;font-size:.62rem;color:var(--dim);margin-top:.1rem}
+.ticks{display:grid;grid-template-columns:8.4rem 1fr 3.6rem;gap:.55rem;font-size:.62rem;color:var(--dim);margin-top:.1rem}
 .ticks span{position:relative;height:.9rem}
 .ticks em{position:absolute;font-style:normal;transform:translateX(-50%);white-space:nowrap}
 .sub{margin-top:.75rem}
@@ -76,7 +76,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cl span{display:inline-flex;align-items:center;gap:.3rem}
 .cl span s{width:.55rem;height:.55rem;border-radius:2px;display:inline-block}
 .cl em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
-.pair{display:grid;grid-template-columns:5.4rem 1fr;gap:.55rem;align-items:center;margin-top:.55rem;min-height:1.7rem}
+.pair{display:grid;grid-template-columns:8.4rem 1fr;gap:.55rem;align-items:center;margin-top:.55rem;min-height:1.7rem}
 .pair.nb{align-items:start}
 .pair.nb .k{line-height:1.75rem}
 .pair .v{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -408,4 +408,4 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
     </dl>
   </div>
 </div>
-<script type="module" src="js/main.js?v=2118"></script>
+<script type="module" src="js/main.js?v=2119"></script>

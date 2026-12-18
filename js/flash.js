@@ -1,10 +1,10 @@
 // Idle flash: every face of the geologic units a gem's records touch blinks cell by cell, sweeping with the globe's spin
 // The face list and colours are made once per gem; on each view change only visibility is redone,
 // and a cell's outline is built when it actually lights up.
-import { FLASH, TR } from './config.js?v=2118';
-import { MAP } from './data.js?v=2118';
-import { S, ctx, reduce } from './state.js?v=2118';
-import { GL, GS, rot, faceVisible, project, faceLen, ease } from './projection.js?v=2118';
+import { FLASH, TR } from './config.js?v=2119';
+import { MAP } from './data.js?v=2119';
+import { S, ctx, reduce } from './state.js?v=2119';
+import { GL, GS, rot, faceVisible, project, faceLen, ease } from './projection.js?v=2119';
 
 // once per gem: land faces of the touched units (in face order), its sea faces, response colours mixed toward white
 function flashSet(g) {
