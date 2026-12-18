@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.10.0 (v2.9.1 + 태어난 달 탭 삭제 · 안쪽 궤도 = 달마다 탄생석 하나 · 코어는 지구 아래 가로 띠, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.10.1 (v2.10.0 + 보석이 켜져 있으면 다른 보석에 마우스를 올려도 카드 · 패널은 켜진 보석 그대로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -333,7 +333,7 @@ body[data-ch="c"] [data-e~="c"],body[data-ch="l"] [data-e~="l"],body[data-ch="r"
       <dt>산지</dt><dd>켠 보석만, 크게 확대하면 산지 핀: 점 = 광산 좌표, 넓은 원 = 마을·지역 단위 대략 위치</dd>
       <dt>라피스</dt><dd>주성분 광물(청금석) 기록</dd>
       <dt>껍질</dt><dd>암석 이름 키워드로 묶은 9계열(작업자 분류), 순서는 표시용</dd>
-      <dt>이야기</dt><dd>켠 보석을 네 장으로: ① 이름(이름이 온 말 · 이름 속 땅) ② 색(옛 색 사전의 그 이름 색 → 2010 설문) ③ 땅(생성 환경 · 필요한 원소) ④ 기록(연표 · 산지 핀). 장마다 한 줄, 출처와 신뢰도 ●높음 ◐중간 ○낮음. 문장은 수집한 claim을 작업자가 다시 씀(원문 아님)</dd>
+      <dt>이야기</dt><dd>켠 보석의 ① ~ ④: ① 이름(이름이 온 말 · 이름 속 땅) ② 색(옛 색 사전의 그 이름 색 → 2010 설문) ③ 땅(생성 환경 · 필요한 원소) ④ 기록(연표 · 산지 핀). 장마다 한 줄, 출처와 신뢰도 ●높음 ◐중간 ○낮음. 문장은 수집한 claim을 작업자가 다시 씀(원문 아님)</dd>
       <dt>이름 속 땅</dt><dd>지명 보석 4종만(터키석 · 토파즈 · 탄자나이트 · 투어말린). 기록 수는 나라별 Mindat 집계, 토파즈는 섬 단위(토파즈 0 · 페리도트 1, 숫자 대조 261120). 표시 좌표: 위키백과 Turkey · Arusha · Ratnapura, GIA 자바르가드</dd>
       <dt>옛 색 사전</dt><dd>Werner 1814(R recolorize 색값) · Ridgway 1912 · Maerz &amp; Paul 1930 · TCCA c.1941 · Plochere 1948에서 이름에 보석 낱말이 든 색. 1912~1948 색값은 ISCC-NBS 중심색(Kelly &amp; Judd 1976)이라 원래 견본과 다름. 새로 더한 6종은 찾아보지 않음(-). 파편 색 = 사전 색을 셀 순서대로 돌려 입힘</dd>
       <dt>생성 환경</dt><dd>gem_settings 분류(작업자, 문헌 근거), 흰 테두리 = 주 환경. 원소 = 생성에 필요한 원소(문헌)</dd>
@@ -1479,8 +1479,8 @@ const unit = (lat, lng) => { const la = lat * DEG, lo = lng * DEG, c = Math.cos(
 // ---- the tabs (bottom-left, under the name's colour) and the stage (either side of the globe)
 function initStory() {
   const info = document.getElementById('info');
-  info.insertAdjacentHTML('beforeend', `<section class="st" aria-label="이야기"><h3>이야기 · <span class="gn">보석을 누르면 네 장</span></h3>
-<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 네 장">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${i + 1}</em>${t}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
+  info.insertAdjacentHTML('beforeend', `<section class="st" aria-label="이야기"><h3>이야기 · <span class="gn">보석을 누르면 ① ~ ④</span></h3>
+<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 ① ~ ④">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${i + 1}</em>${t}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
   document.querySelector('.stagebox').insertAdjacentHTML('afterend', `<div class="story off" id="story" role="tabpanel" aria-live="polite">
 <section class="sgL"><div class="in"><p class="sk"></p><div class="sh"></div><p class="sl"></p><p class="ss"></p></div></section><section class="sgR"><div class="in"><div class="sv"></div></div></section><section class="sgB"><div class="sb"></div></section></div>`);
   const st = info.lastElementChild, box = document.getElementById('story');
@@ -1774,7 +1774,7 @@ const stLay = () => { if (SG && CHS[CH][0] === 'r') tlLay() };
 
 function paint() {
   if (!T) return; const g = SG, d = g && STORY[g.key];
-  T.gn.textContent = g ? g.ko : '보석을 누르면 네 장'; T.box.classList.toggle('off', !g);
+  T.gn.textContent = g ? g.ko : '보석을 누르면 ① ~ ④'; T.box.classList.toggle('off', !g);
   T.tabs.forEach((b, i) => { b.disabled = !g; b.setAttribute('aria-selected', !!g && i === CH) }); T.pv.disabled = T.nx.disabled = !g;
   if (!g) { T.coreKey = null; return }
   const c = CHS[CH][0], q = d ? d[c] : null;
@@ -1858,7 +1858,7 @@ function initView() {
       viewMoved(); return;
     }
     const g = hitGem(x, y); if (e.pointerType === 'mouse' && S.hover !== (g || null)) { S.hover = g || null; kick() }
-    cv.style.cursor = g ? 'pointer' : (inGlobe(x, y) ? 'grab' : 'default'); if (g && g !== S.last) { S.last = g; show(g) }
+    cv.style.cursor = g ? 'pointer' : (inGlobe(x, y) ? 'grab' : 'default'); if (g && g !== S.last && !S.taleOn) { S.last = g; show(g) } // v2.10.1: with a gem lit, hovering another does not swap the card and panel (사용자 261218)
   });
   cv.addEventListener('pointerleave', () => { S.hover = null; kick() });
   const endPtr = e => { ptrs.delete(e.pointerId); if (pinch) { if (ptrs.size < 2) pinch = null; return true } return false };

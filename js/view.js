@@ -66,7 +66,7 @@ export function initView() {
       viewMoved(); return;
     }
     const g = hitGem(x, y); if (e.pointerType === 'mouse' && S.hover !== (g || null)) { S.hover = g || null; kick() }
-    cv.style.cursor = g ? 'pointer' : (inGlobe(x, y) ? 'grab' : 'default'); if (g && g !== S.last) { S.last = g; show(g) }
+    cv.style.cursor = g ? 'pointer' : (inGlobe(x, y) ? 'grab' : 'default'); if (g && g !== S.last && !S.taleOn) { S.last = g; show(g) } // v2.10.1: with a gem lit, hovering another does not swap the card and panel (사용자 261218)
   });
   cv.addEventListener('pointerleave', () => { S.hover = null; kick() });
   const endPtr = e => { ptrs.delete(e.pointerId); if (pinch) { if (ptrs.size < 2) pinch = null; return true } return false };

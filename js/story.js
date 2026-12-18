@@ -33,8 +33,8 @@ const unit = (lat, lng) => { const la = lat * DEG, lo = lng * DEG, c = Math.cos(
 // ---- the tabs (bottom-left, under the name's colour) and the stage (either side of the globe)
 export function initStory() {
   const info = document.getElementById('info');
-  info.insertAdjacentHTML('beforeend', `<section class="st" aria-label="이야기"><h3>이야기 · <span class="gn">보석을 누르면 네 장</span></h3>
-<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 네 장">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${i + 1}</em>${t}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
+  info.insertAdjacentHTML('beforeend', `<section class="st" aria-label="이야기"><h3>이야기 · <span class="gn">보석을 누르면 ① ~ ④</span></h3>
+<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 ① ~ ④">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${i + 1}</em>${t}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
   document.querySelector('.stagebox').insertAdjacentHTML('afterend', `<div class="story off" id="story" role="tabpanel" aria-live="polite">
 <section class="sgL"><div class="in"><p class="sk"></p><div class="sh"></div><p class="sl"></p><p class="ss"></p></div></section><section class="sgR"><div class="in"><div class="sv"></div></div></section><section class="sgB"><div class="sb"></div></section></div>`);
   const st = info.lastElementChild, box = document.getElementById('story');
@@ -328,7 +328,7 @@ const stLay = () => { if (SG && CHS[CH][0] === 'r') tlLay() };
 
 function paint() {
   if (!T) return; const g = SG, d = g && STORY[g.key];
-  T.gn.textContent = g ? g.ko : '보석을 누르면 네 장'; T.box.classList.toggle('off', !g);
+  T.gn.textContent = g ? g.ko : '보석을 누르면 ① ~ ④'; T.box.classList.toggle('off', !g);
   T.tabs.forEach((b, i) => { b.disabled = !g; b.setAttribute('aria-selected', !!g && i === CH) }); T.pv.disabled = T.nx.disabled = !g;
   if (!g) { T.coreKey = null; return }
   const c = CHS[CH][0], q = d ? d[c] : null;
