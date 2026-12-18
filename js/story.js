@@ -8,6 +8,8 @@
 //   ④ 기록  dated events (confidence high/medium only) on one time axis; the globe turns to the site pins, old sites first, then today's
 // pages turn on the tabs, ‹ ›, ← →, or a click on the empty globe (after ④ back to ①); picking a gem starts at ①
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
+// v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
+// the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
 import { TALE, TR, RING } from './config.js';
 import { STORY, SITES } from './data.js';
 import { V, L, S, ctx, reduce } from './state.js';
@@ -34,12 +36,12 @@ export function initStory() {
   info.insertAdjacentHTML('beforeend', `<section class="st" aria-label="이야기"><h3>이야기 · <span class="gn">보석을 누르면 네 장</span></h3>
 <div class="sn"><div class="tabs" role="tablist" aria-label="이야기 네 장">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${i + 1}</em>${t}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
   document.querySelector('.stagebox').insertAdjacentHTML('afterend', `<div class="story off" id="story" role="tabpanel" aria-live="polite">
-<section class="sgL"><div class="in"><p class="sk"></p><div class="sh"></div><p class="sl"></p><p class="ss"></p></div></section><section class="sgR"><div class="in"><div class="sv"></div></div></section></div>`);
+<section class="sgL"><div class="in"><p class="sk"></p><div class="sh"></div><p class="sl"></p><p class="ss"></p></div></section><section class="sgR"><div class="in"><div class="sv"></div></div></section><section class="sgB"><div class="sb"></div></section></div>`);
   const st = info.lastElementChild, box = document.getElementById('story');
   T = { st, box, gn: st.querySelector('.gn'), tabs: [...st.querySelectorAll('[role=tab]')], pv: st.querySelector('.pv'), nx: st.querySelector('.nx'),
-    L: box.querySelector('.sgL'), R: box.querySelector('.sgR'), iL: box.querySelector('.sgL .in'), iR: box.querySelector('.sgR .in'), sk: box.querySelector('.sk'), sh: box.querySelector('.sh'), sl: box.querySelector('.sl'), ss: box.querySelector('.ss'), sv: box.querySelector('.sv') };
+    L: box.querySelector('.sgL'), R: box.querySelector('.sgR'), B: box.querySelector('.sgB'), sb: box.querySelector('.sb'), iL: box.querySelector('.sgL .in'), iR: box.querySelector('.sgR .in'), sk: box.querySelector('.sk'), sh: box.querySelector('.sh'), sl: box.querySelector('.sl'), ss: box.querySelector('.ss'), sv: box.querySelector('.sv') };
   T.tabs.forEach(b => { b.onclick = () => storyGo(+b.dataset.i) });
-  T.sv.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) storyGo(+b.dataset.go) }); // v2.9.0: core sections
+  T.sb.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) storyGo(+b.dataset.go) }); // v2.9.0: core sections
   T.pv.onclick = () => storyStep(-1); T.nx.onclick = () => storyStep(1);
   addEventListener('keydown', e => {
     if (!SG || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select'))) return;
@@ -58,17 +60,23 @@ export function storyLayout() {
   // phones: the stage flows under the globe (CSS) and the chapter tabs sit between the two (v2.8.1, 사용자 261217 "지구 바로 아래로"); wider: back in the card
   const phone = matchMedia('(max-width:760px)').matches, info = document.getElementById('info');
   if (phone && T.st.nextElementSibling !== T.box) T.box.before(T.st); else if (!phone && T.st.parentNode !== info) info.append(T.st);
-  if (phone) { [T.L, T.R, T.iL, T.iR].forEach(el => el.removeAttribute('style')); T.L.classList.remove('gone'); T.R.classList.remove('gone'); stGeo = null; return }
+  if (phone) { [T.L, T.R, T.B, T.iL, T.iR].forEach(el => el.removeAttribute('style')); [T.L, T.R, T.B].forEach(el => el.classList.remove('gone')); stGeo = null; return }
   const rr = q => document.querySelector(q).getBoundingClientRect(), tl = rr('.hud.tl'), tr = rr('.hud.tr'), bl = rr('.hud.bl'), br = rr('.hud.br'), pad = 22;
   const gap = L.R0 * TALE.GAP, xl = L.cx0 - L.R0 - gap, xr = L.cx0 + L.R0 + gap, x0 = tl.left, x1 = tr.right;
   // and between the two gem arcs (their ends: outer ring radius at 100%, ARC degrees from straight up / down, plus a gem)
   const Ra = L.R0 * RING[2].k, ay = Ra * Math.cos(TALE.ARC * DEG) - L.gr0 - pad, cy = L.cy0;
   const put = (el, left, right, top, bottom) => Object.assign(el.style, { left: left + 'px', width: Math.max(0, right - left) + 'px', top: top + 'px', height: Math.max(0, bottom - top) + 'px' });
-  const bL = [Math.max(tl.bottom + pad, cy - ay), Math.min(bl.top - pad, cy + ay)], bR = [Math.max(tr.bottom + pad, cy - ay), Math.min(br.top - pad, cy + ay)];
-  put(T.L, x0, xl, bL[0], bL[1]); put(T.R, xr, x1, bR[0], bR[1]);
+  // v2.10.0: one band for both sides (it was each side's own free band, so the two sat at different heights): below both top cards,
+  // above both bottom cards, between the gem arcs; both sides centre their contents in it, so they line up with each other
+  const bb = [Math.max(tl.bottom + pad, tr.bottom + pad, cy - ay), Math.min(bl.top - pad, br.top - pad, cy + ay)];
+  put(T.L, x0, xl, bb[0], bb[1]); put(T.R, xr, x1, bb[0], bb[1]);
+  // the core strip: centred under the globe, CORE_W globe radii wide (less if the bottom cards come closer), GAP below the globe
+  // as far as ④ zooms it (PIN_Z), so the strip stays clear in every chapter
+  const bw = Math.max(0, Math.min(L.R0 * TALE.CORE_W, 2 * Math.min(L.cx0 - bl.right, br.left - L.cx0) - 2 * pad)), by = L.cy0 + L.R0 * TALE.PIN_Z + gap;
+  Object.assign(T.B.style, { left: (L.cx0 - bw / 2) + 'px', width: bw + 'px', top: by + 'px' });
   stLay();
   // natural sizes (layout boxes, not affected by the fit transform)
-  stGeo = { gap, x0, x1, xl, xr, L: { b: bL, h: T.iL.offsetHeight }, R: { b: bR, h: T.iR.offsetHeight } }; stFitKey = ''; storyFit();
+  stGeo = { gap, x0, x1, xl, xr, L: { b: bb, h: T.iL.offsetHeight }, R: { b: bb, h: T.iR.offsetHeight }, B: { x0: L.cx0 - bw / 2, x1: L.cx0 + bw / 2, y0: by, y1: by + T.B.offsetHeight } }; stFitKey = ''; storyFit();
 }
 // every frame (main.js) and after each layout: one side = the content's vertical span, the globe's half-width there, the room left beside it
 export function storyFit() {
@@ -83,6 +91,9 @@ export function storyFit() {
     el.classList.toggle('gone', s < TALE.FIT_MIN);
   };
   side(T.L, T.iL, stGeo.L, true); side(T.R, T.iR, stGeo.R, false);
+  // the strip stays put and fades out while the globe (zoomed or moved) covers it or it runs off the bottom
+  const B = stGeo.B, nx = Math.max(B.x0, Math.min(L.gx, B.x1)), ny = Math.max(B.y0, Math.min(L.gy, B.y1));
+  T.B.classList.toggle('gone', B.x1 - B.x0 < 120 || Math.hypot(nx - L.gx, ny - L.gy) < L.gR + 4 || B.y1 > L.H - 6);
   S.stageVis = !(T.L.classList.contains('gone') && T.R.classList.contains('gone')); // pins.js: no label columns under a visible stage
 }
 // the card follows the pointer; the story stays with the lit gem and steps back while the card shows another one
@@ -103,7 +114,7 @@ export function storyGo(i) { if (!SG) return; CH = i; enter(false) }
 function quiet() {
   while (stTimers.length) clearTimeout(stTimers.pop()); mineT0 = 0;
   if (eraRun || S.pal) { eraRun = null; S.pal = null; markLayer() }
-  if (T) T.sv.classList.remove('era');
+  if (T) T.box.classList.remove('era');
   S.pinGrp = null; S.pinK = null;
 }
 function enter(first) {
@@ -162,7 +173,7 @@ function eraStart(d) {
     head: er.map(e => [e[2].map(c => c[0]).filter((v, i, a) => a.indexOf(v) === i).join(' · '), `${e[1]} ${e[0]}`]).concat([[`${SG.ko}의 설문 색`, '2010 xkcd 색 설문']]), t0: performance.now() + 250, i: -1 };
 }
 function eraMark(slot, head) {
-  if (!T) return; T.sv.classList.add('era'); T.sv.querySelectorAll('[data-s]').forEach(el => el.classList.toggle('on', +el.dataset.s === slot));
+  if (!T) return; T.box.classList.add('era'); T.box.querySelectorAll('[data-s]').forEach(el => el.classList.toggle('on', +el.dataset.s === slot));
   if (head) { T.sh.innerHTML = eraHead(head[0], head[1]); remeasure(); stFade([T.sh]) }
 }
 const eraHead = (b, i) => `<div class="erh"><b>${esc(b)}</b><i>${esc(i)}</i></div>`;
@@ -178,7 +189,7 @@ export function storyTick(now) {
       if (!S.pal || S.pal.g !== R.g) S.pal = { g: R.g, a, b, k: -1 };
       if (S.pal.a !== a || S.pal.b !== b || S.pal.k !== k) { S.pal.a = a; S.pal.b = b; S.pal.k = k; markLayer() }
       if (i !== R.i) { R.i = i; eraMark(R.slot[i], R.head[i]) }
-      if (i === R.steps.length - 1 && k >= 1) { eraRun = null; S.pal = null; markLayer(); if (T) T.sv.classList.remove('era') }
+      if (i === R.steps.length - 1 && k >= 1) { eraRun = null; S.pal = null; markLayer(); if (T) T.box.classList.remove('era') }
     }
     busy = true;
   }
@@ -259,12 +270,15 @@ function coreSvg(d, g) {
     if (!S.tot) h += `<g data-c="l">${rect(a, b - a, '#1b1b1c')}</g>`;
     else { h += `<g data-c="l">${S.out.map((o, j) => rect(o.y0, o.y1 - o.y0, o.k < 0 ? '#252527' : ROCK[j % ROCK.length])).join('')}</g>`;
       const p = S.out[S.pi]; if (p) h += `<g data-c="n l">${rect(p.y0, Math.max(p.y1 - p.y0, 5), PAPER[0])}</g>` } }
-  const hit = (go, a, b, t) => `<button type="button" data-go="${go}" style="top:${(a * 100).toFixed(1)}%;height:${((b - a) * 100).toFixed(1)}%" aria-label="${t}"></button>`;
-  return `<div class="cw"><svg class="core" viewBox="0 0 60 ${ZH}" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`
-    + `<div class="hits">${hit(1, Z.s[0], Z.d[1], '② 색 장으로')}${hit(0, Z.n[0], Z.v[1], '① 이름 장으로')}${hit(2, Z.l[0], Z.l[1], '③ 땅 장으로')}</div></div>`;
+  // v2.10.0: drawn as before (top → bottom) and laid on its side: the core's top (2010 survey) on the left, the land on the right
+  const hit = (go, a, b, t) => `<button type="button" data-go="${go}" style="left:${(a * 100).toFixed(1)}%;width:${((b - a) * 100).toFixed(1)}%" aria-label="${t}"></button>`;
+  const cap = (a, b, c, t) => `<span data-c="${c}" style="left:${((a + b) * 50).toFixed(1)}%">${t}</span>`;
+  return `<div class="cw"><svg class="core" viewBox="0 0 ${ZH} 60" preserveAspectRatio="none" aria-hidden="true"><g transform="matrix(0 1 1 0 0 0)">${h}</g></svg>`
+    + `<div class="hits">${hit(1, Z.s[0], Z.d[1], '② 색 장으로')}${hit(0, Z.n[0], Z.v[1], '① 이름 장으로')}${hit(2, Z.l[0], Z.l[1], '③ 땅 장으로')}</div></div>`
+    + `<div class="cap">${cap(...Z.s, 'c', '설문 색')}${cap(...Z.d, 'c', '옛 색 사전')}${cap(Z.n[0], Z.v[1], 'n', '이름')}${cap(...Z.l, 'l', '땅 · 나라별 기록')}</div>`;
 }
-// labels: [y (0–1 of the core), html, data-s]; laid out in px by labLay (pushed apart, a tick stays at the true height)
-const lab = (y, html, cls = '', s = null) => `<div class="lb ${cls}" data-y="${y.toFixed(4)}"${s === null ? '' : ` data-s="${s}"`}><u></u>${html}</div>`;
+// labels: [y (0–1 of the core), html, data-s]; v2.10.0: a plain list in the core's order (top → bottom), y kept only for that order
+const lab = (y, html, cls = '', s = null) => `<div class="lb ${cls}" data-y="${y.toFixed(4)}"${s === null ? '' : ` data-s="${s}"`}>${html}</div>`;
 const mid = k => (Z[k][0] + Z[k][1]) / 2;
 function labC(d, g) {
   let h = lab(mid('s'), `<b>2010 · xkcd 설문</b> <i>${g.n ? `${g.n.toLocaleString()} 응답` : '- · 임의 색(설문 없음)'}</i>`, '', 5);
@@ -278,7 +292,7 @@ function labN(d, g) {
   const ch = d.n.ch.slice().reverse(), [a, b] = Z.n, bh = (b - a) / Math.max(1, ch.length), pl = d.n.pl;
   let h = ch.map(([w, l], j) => lab(a + (j + .5) * bh, `<b>${esc(w)}</b> <i>${esc(l || '-')}</i>`, 'w')).join('');
   h += pl ? lab(mid('v'), `<b class="num">${pl.rec.toLocaleString()}</b><span class="vt"><span><b>${esc(pl.ko)}</b> <i>이름 속 땅</i></span><i>${pl.unit === '섬'
-      ? `섬의 ${esc(g.ko)} 기록 · ${esc(pl.alt[0])} 기록 ${pl.alt[1]}` : `${esc(pl.ko)}의 ${esc(g.ko)} 기록 / 전체 ${pl.tot.toLocaleString()}${pl.rank ? ` · ${pl.rank}위 · 아래 밝은 층` : ''}`}</i></span>`, 'v')
+      ? `섬의 ${esc(g.ko)} 기록 · ${esc(pl.alt[0])} 기록 ${pl.alt[1]}` : `${esc(pl.ko)}의 ${esc(g.ko)} 기록 / 전체 ${pl.tot.toLocaleString()}${pl.rank ? ` · ${pl.rank}위 · 띠의 밝은 층` : ''}`}</i></span>`, 'v')
     : lab(mid('v'), `<b>-</b> <i>이름 속 땅</i>`);
   if (MP) { const n = sitesOf(g).length; h += lab(Z.l[0] + .06, `<i>지구가 도는 곳 · 산지 핀 ${n}곳 중 무작위 한 곳</i><br><b class="mn">${esc(MP.lab)}</b> <i>${MP.s === 'historic' ? '옛 산지' : '산지'} · 위키백과 좌표</i>`, 'm') }
   return h;
@@ -309,14 +323,8 @@ function tlLay() {
     const ly = Math.max(o.y, last + gapPx); last = ly; o.el.style.top = o.y + 'px'; o.el.querySelector('b').style.transform = `translateY(${(ly - o.y).toFixed(1)}px)`;
   });
 }
-// core labels: each at its section's height, pushed down when they would overlap; the tick (u) stays at the true height
-function labLay() {
-  const cl = T.sv.querySelector('.cl'); if (!cl) return; const H = cl.clientHeight; let last = -Infinity;
-  [...cl.querySelectorAll('.lb')].map(el => ({ el, y: +el.dataset.y * H, h: el.offsetHeight })).sort((a, b) => a.y - b.y).forEach(o => {
-    const ly = Math.max(o.y, last + o.h / 2 + 3); last = ly + o.h / 2; o.el.style.top = ly.toFixed(1) + 'px'; o.el.querySelector('u').style.transform = `translateY(${(o.y - ly).toFixed(1)}px)`;
-  });
-}
-const stLay = () => { if (SG && CHS[CH][0] === 'r') tlLay(); else if (SG) labLay() };
+// v2.10.0: the labels are a plain list (no core beside them to point at); only ④'s year labels still need pushing apart
+const stLay = () => { if (SG && CHS[CH][0] === 'r') tlLay() };
 
 function paint() {
   if (!T) return; const g = SG, d = g && STORY[g.key];
@@ -329,15 +337,15 @@ function paint() {
   T.sh.innerHTML = !d ? '<b>-</b>' : c === 'n' ? headN(d, g) : c === 'c' ? headC(d) : c === 'l' ? headL(d) : headR(d);
   // the core is built once per gem (so the sections fade between chapters); the labels change with the chapter
   let fresh = false;
-  if (T.coreKey !== g.key) { T.sv.innerHTML = d ? `<div class="cr">${coreSvg(d, g)}<div class="cl"></div></div>` : ''; T.coreKey = g.key; fresh = true }
-  const cl = T.sv.querySelector('.cl');
+  if (T.coreKey !== g.key) { T.sb.innerHTML = d ? coreSvg(d, g) : ''; T.sv.innerHTML = d ? '<div class="lbs"></div>' : ''; T.coreKey = g.key; fresh = true }
+  const cl = T.sv.querySelector('.lbs');
   if (cl) cl.innerHTML = c === 'n' ? labN(d, g) : c === 'c' ? labC(d, g) : c === 'l' ? labL(d, g) : labR(d, g);
-  T.sv.querySelectorAll('.hits button').forEach(b => b.setAttribute('aria-current', +b.dataset.go === CH));
+  T.sb.querySelectorAll('.hits button').forEach(b => b.setAttribute('aria-current', +b.dataset.go === CH));
   T.sl.textContent = q && q.t ? q.t : '-';
   T.ss.innerHTML = q && q.t ? `${esc(q.s)} · <span title="신뢰도 ${CFW[q.c][1]}">${CFW[q.c][0]} ${CFW[q.c][1]}</span>` : '';
   stLay();
   remeasure();
-  stFade([T.sk, T.sh, T.sl, T.ss, ...(fresh ? [T.sv.querySelector('.cw')] : []), ...(cl ? cl.children : [])]);
+  stFade([T.sk, T.sh, T.sl, T.ss, ...(fresh ? [T.sb.querySelector('.cw'), T.sb.querySelector('.cap')] : []), ...(cl ? cl.children : [])]);
 }
 // the contents changed height (new chapter, new colour dictionary): fit again
-function remeasure() { if (stGeo) { stGeo.L.h = T.iL.offsetHeight; stGeo.R.h = T.iR.offsetHeight; stFitKey = ''; storyFit() } }
+function remeasure() { if (stGeo) { stGeo.L.h = T.iL.offsetHeight; stGeo.R.h = T.iR.offsetHeight; stGeo.B.y1 = stGeo.B.y0 + T.B.offsetHeight; stFitKey = ''; storyFit() } }

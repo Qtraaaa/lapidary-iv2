@@ -1,5 +1,5 @@
 // Gems: Voronoi-cell discs orbiting the globe as 2D satellites; sprites, hover glow, names
-import { N, RING, PH0, BAND, HS, HOVER_TAU, GLOW, GZ0, GZ1, MINOR_R, MINOR_A, PICK_DIM, TR, TALE } from './config.js';
+import { N, RING, PRIMARY, PH0, BAND, HS, HOVER_TAU, GLOW, GZ0, GZ1, MINOR_R, MINOR_A, PICK_DIM, TR, TALE } from './config.js';
 import { MAP, GEMS } from './data.js';
 import { V, L, S, ctx, reduce } from './state.js';
 import { resample, cen, ease } from './projection.js';
@@ -8,9 +8,9 @@ export function initGems() {
   GEMS.forEach(g => { g.st = 'gem'; g.t0 = 0; g.sh = []; g.F = Object.keys(g.facets).map(Number); g.S = Object.keys(g.sea || {}).map(Number); g.U = new Set(g.F.map(i => MAP.fu[i])) });
   // cells in unit space (radius 1), resampled once
   GEMS.forEach(g => { g.cu = g.cells.map(c => { const p = []; for (let j = 0; j < c.p.length; j += 2)p.push([c.p[j], c.p[j + 1]]); const s = resample(p, N); return { c: c.c, s, sc: cen(s) } }) });
-  // ring by record coordinates, slots spread evenly round each ring (most records first)
-  GEMS.forEach(g => { g.ring = RING.findIndex(r => g.recs >= r.min) });
-  RING.forEach((r, ri) => { const m = GEMS.filter(g => g.ring === ri).sort((a, b) => b.recs - a.recs); m.forEach((g, j) => { g.slot = j / m.length }) });
+  // v2.10.0: inner ring = one birthstone a month (PRIMARY), in month order; the rest by record coordinates (RING min), most records first
+  GEMS.forEach(g => { g.ring = PRIMARY[g.key] ? 0 : RING.findIndex(r => g.recs >= r.min) });
+  RING.forEach((r, ri) => { const m = GEMS.filter(g => g.ring === ri).sort((a, b) => ri ? b.recs - a.recs : PRIMARY[a.key] - PRIMARY[b.key]); m.forEach((g, j) => { g.slot = j / m.length }) });
   // mean response colour (card dots and bars)
   GEMS.forEach(g => {
     let r = 0, gg = 0, b = 0; for (const c of g.cells) { r += parseInt(c.c.substr(1, 2), 16); gg += parseInt(c.c.substr(3, 2), 16); b += parseInt(c.c.substr(5, 2), 16) }
@@ -100,7 +100,7 @@ export function drawGem(g, GA) {
   ctx.fillText(g.ko, g.cx, g.cy + r + 4 + (1 - la) * 3 * (on ? 0 : 1)); ctx.globalAlpha = 1;
 }
 
-// rings as three faint grey layers round the globe, stronger inside (= more record coordinates); edges halfway between rings
+// rings as three faint grey layers round the globe, stronger inside; edges halfway between rings (v2.10.0: inner = one birthstone a month)
 const EDGE = [1, ...RING.slice(1).map((r, i) => (RING[i].k + r.k) / 2), RING[2].k + (RING[2].k - RING[1].k) / 2];
 export function drawRings(GA) {
   ctx.globalAlpha = GA;

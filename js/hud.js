@@ -1,12 +1,11 @@
-// HUD (HTML, four corners): gem card, birthstone picker, gem toggles, rock-shell list, "자세히" popup, off button
-import { NL, LKO, SW, CARD_MAX, SHELL_MS, FOCUS_MS, MONTHS, TR } from './config.js';
+// HUD (HTML, four corners): gem card, gem toggles, rock-shell list, "자세히" popup, off button
+import { NL, LKO, SW, CARD_MAX, SHELL_MS, FOCUS_MS, TR } from './config.js';
 import { GEMS } from './data.js';
 import { V, S, reduce } from './state.js';
 import { POS, POST, ease } from './projection.js';
 import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js';
 import { startFlash } from './flash.js';
 import { renderBase } from './base.js';
-import { inPick } from './gems.js';
 import { kick, refresh } from './main.js';
 import { storyOn, storyOff, storyCard } from './story.js';
 
@@ -152,38 +151,15 @@ export function toggle(g, force) {
     if (!reduce) aim(g); // fly back from where the shards are now (the view may have turned since they landed)
     g.st = reduce ? 'gem' : 'back'; if (reduce) S.order = S.order.filter(x => x !== g); if (S.flash && S.flash.g === g) { if (reduce) S.flash = null; else S.flash.out = S.flash.out || performance.now() } // v2.6.2: fades out
   }
-  g.t0 = performance.now(); S.last = g; show(g); btn[g.key].setAttribute('aria-pressed', want); syncPick();
+  g.t0 = performance.now(); S.last = g; show(g); btn[g.key].setAttribute('aria-pressed', want);
   if (want) storyOn(g); else storyOff(g); // v2.7.0: a lit gem opens its story at ① 이름
-  kick();
-}
-
-// birthstone picker (v2.6.0): 12 months + the rest. A month with one stone sends it straight to the globe; otherwise its stones are listed as buttons
-const mBtn = [], pk = document.getElementById('pk');
-const isOn = g => g.st === 'fly' || g.st === 'landed';
-function syncPick() { pk.querySelectorAll('button[data-k]').forEach(b => { const g = GEMS.find(x => x.key === b.dataset.k); if (g) b.setAttribute('aria-pressed', isOn(g)) }) }
-export function setMonth(m) {
-  S.month = m; mBtn.forEach((b, i) => b && b.setAttribute('aria-pressed', i === m));
-  if (!m) { pk.innerHTML = '<span class="hint">달을 누르면 그 달의 보석</span>'; stagger([...pk.children]); kick(); return }
-  const list = GEMS.filter(inPick);
-  pk.innerHTML = list.map(g => `<button type="button" data-k="${g.key}" aria-pressed="${isOn(g)}"><i style="background:${g.rep}"></i>${g.ko}</button>`).join(''); stagger([...pk.children]);
-  if (list.length === 1 && m !== 13) toggle(list[0], true); else show(list[0]);
   kick();
 }
 
 export function initHud() {
   // screen-reader toggles (the canvas itself is aria-hidden)
   GEMS.forEach(g => { const b = document.createElement('button'); b.type = 'button'; b.id = 't-' + g.key; b.textContent = g.ko; b.setAttribute('aria-pressed', 'false'); b.onclick = () => toggle(g); tg.appendChild(b); btn[g.key] = b });
-  // month picker
-  const ms = document.getElementById('ms');
-  MONTHS.forEach((t, m) => {
-    if (!m) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (m === 13) b.className = 'ot';
-    b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', m === 13 ? '탄생석 아닌 보석' : `${m}월 탄생석`);
-    b.onclick = () => setMonth(S.month === m ? 0 : m); ms.appendChild(b); mBtn[m] = b;
-  });
-  setMonth(0);
   const byKey = k => GEMS.find(x => x.key === k);
-  pk.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) toggle(byKey(b.dataset.k)) });
-  pk.addEventListener('pointerover', e => { const b = e.target.closest('button[data-k]'); if (b) show(byKey(b.dataset.k)) });
   // card: "같은 땅" chips jump to that gem (still one gem on the globe at a time)
   land.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) toggle(byKey(b.dataset.k), true) });
   // rock shells: list in the top-right corner, click lifts that layer outermost

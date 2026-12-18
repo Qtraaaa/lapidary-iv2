@@ -19,22 +19,25 @@ export const SHELL_D = 0.13, SHELL_MS = 700, FOCUS_MS = 600;
 // starting view (degrees)
 export const LON0 = 20, LAT0 = 15;
 
-// orbit: three rings by record coordinates (more records = inner ring), k = radius in globe radii, per = ms per turn
+// orbit: three rings, k = radius in globe radii, per = ms per turn
 // (v2.3.4: rings spread from 1.3 / 1.58 / 1.86 so the gems get more room; zoom covers the smaller globe)
+// v2.10.0 (사용자 261218 "태어난 달 탭 삭제, 탄생석 달마다 하나만 가장 안쪽 궤도"): inner ring = PRIMARY, one birthstone a month in month order;
+// the other 14 by record coordinates as before (min): 100 or more = middle, fewer = outer
 export const RING = [
-  { min: 1000, k: 1.32, per: 90000 },
+  { min: Infinity, k: 1.32, per: 90000 },
   { min: 100, k: 1.76, per: 140000 },
   { min: 0, k: 2.2, per: 200000 }];
 export const PH0 = [0.15, 0.4, 0.7]; // ring phases at start (turns)
 export const RING_PAD = 0.25;        // room kept outside the outer ring (globe radii) when fitting the view at 100%
+// the inner ring's twelve: the first stone of each month in the Jewelers of America list (docs/DATA_SOURCES.md 2-6), except November = topaz
+// (the list has citrine first; topaz chosen by the user 261218). key → month
+export const PRIMARY = { garnet: 1, amethyst: 2, aquamarine: 3, diamond: 4, emerald: 5, pearl: 6, ruby: 7, peridot: 8, sapphire: 9, opal: 10, topaz: 11, turquoise: 12 };
 // rings drawn as three faint grey layers (no lines, no labels): band edges halfway between rings, inner = stronger
 export const BAND = { RGB: '200,198,194', ALPHA: [0.075, 0.05, 0.028] };
 
 // v2.6.0 (가안): birthstones (Jewelers of America, 19) full size; the other 7 smaller and dimmer (MINOR_R radius, MINOR_A alpha)
-// picking a month fades every gem outside it to PICK_DIM and names the picked ones on the orbit
+// (v2.6.0–v2.9.1: picking a month faded every gem outside it to PICK_DIM; the month picker is gone in v2.10.0, S.month stays 0)
 export const MINOR_R = 0.62, MINOR_A = 0.5, PICK_DIM = 0.18;
-// month picker labels (index 1..12), 13 = the 7 non-birthstones
-export const MONTHS = ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '그 밖'];
 
 // gems: hover scale and its ease time constant (ms), glow sprite span (in gem radii)
 export const HS = 1.12, HOVER_TAU = 110, GLOW = 2.4;
@@ -87,4 +90,6 @@ export const TALE = { FLY: 1400, DELAY: 500, ERA: 2200, MIX: 420, PIN_Z: 1.15, P
   ARC: 40, SHRINK: 0.55, DIM: 0.65, TAU: 260, RING_FADE: 0.75, GAP: 0.16,
   // v2.8.2: a stage side whose contents would have to shrink below FIT_MIN (globe zoomed in, little room) fades out instead;
   // place-name gems hold the land in the name NAME_HOLD ms before turning to a site
-  FIT_MIN: 0.5, NAME_HOLD: 2600 };
+  FIT_MIN: 0.5, NAME_HOLD: 2600,
+  // v2.10.0: the core strip under the globe, CORE_W globe radii wide
+  CORE_W: 2.2 };
