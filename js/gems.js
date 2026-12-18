@@ -1,8 +1,8 @@
 // Gems: Voronoi-cell discs orbiting the globe as 2D satellites; sprites, hover glow, names
-import { N, RING, PRIMARY, PH0, BAND, HS, HOVER_TAU, GLOW, GZ0, GZ1, MINOR_R, MINOR_A, PICK_DIM, TR, TALE } from './config.js?v=2134';
-import { MAP, GEMS } from './data.js?v=2134';
-import { V, L, S, ctx, reduce } from './state.js?v=2134';
-import { resample, cen, ease } from './projection.js?v=2134';
+import { N, RING, PRIMARY, PH0, BAND, HS, HOVER_TAU, GLOW, GZ0, GZ1, MINOR_R, MINOR_A, PICK_DIM, TR, TALE } from './config.js?v=2135';
+import { MAP, GEMS } from './data.js?v=2135';
+import { V, L, S, ctx, reduce } from './state.js?v=2135';
+import { resample, cen, ease } from './projection.js?v=2135';
 
 export function initGems() {
   GEMS.forEach(g => { g.st = 'gem'; g.t0 = 0; g.sh = []; g.F = Object.keys(g.facets).map(Number); g.S = Object.keys(g.sea || {}).map(Number); g.U = new Set(g.F.map(i => MAP.fu[i])) });

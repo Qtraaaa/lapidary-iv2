@@ -10,14 +10,14 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2134';
-import { STORY, SITES, GEMS } from './data.js?v=2134';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2134';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2134';
-import { markLayer } from './shards.js?v=2134';
-import { flyTo } from './view.js?v=2134';
-import { kick } from './main.js?v=2134';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2134';
+import { TALE, TR, RING } from './config.js?v=2135';
+import { STORY, SITES, GEMS } from './data.js?v=2135';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2135';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2135';
+import { markLayer } from './shards.js?v=2135';
+import { flyTo } from './view.js?v=2135';
+import { kick } from './main.js?v=2135';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2135';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -67,6 +67,14 @@ export function initStory() {
   T.sb.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) storyGo(+b.dataset.go) }); // v2.9.0: core sections
   T.sb.addEventListener('keydown', e => { const b = e.target.closest('[data-go]'); if (b && (e.key === 'Enter' || e.key === ' ')) { storyGo(+b.dataset.go); e.preventDefault() } });
   T.pv.onclick = () => storyStep(-1); T.nx.onclick = () => storyStep(1);
+  // v2.13.1 (사용자 261218 "호버링해도 그해 사건 안 뜸"): the year's event shows at once in its own tip (the browser title tip was slow and the 1px tick hard to hit)
+  const tip = document.createElement('div'); tip.id = 'tlTip'; tip.className = 'tlt'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  const tipOn = el => { const r = (el.querySelector('b') || el).getBoundingClientRect(); tip.innerHTML = `<b>${el.dataset.yt}</b><p>${el.dataset.t}</p><small>${el.dataset.s}</small>`; tip.classList.add('on');
+    const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right + 12)) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px' };
+  const tipOff = () => tip.classList.remove('on'), tkOf = e => e.target.closest && e.target.closest('.ax i[data-t]');
+  T.sv.addEventListener('pointerover', e => { const el = tkOf(e); if (el) tipOn(el) });
+  T.sv.addEventListener('pointerout', e => { const el = tkOf(e); if (el && !el.contains(e.relatedTarget)) tipOff() });
+  T.sv.addEventListener('focusin', e => { const el = tkOf(e); if (el) tipOn(el) }); T.sv.addEventListener('focusout', tipOff);
   T.sx = st.querySelector('.sx'); T.sx.onclick = () => sheetOn() ? sheetClose() : toSheet();
   // ③ setting buttons: hover / focus shows the overlay, leaving clears it; a press toggles it (touch)
   const evOf = e => e.target.closest && e.target.closest('.ev:not([disabled])');
@@ -462,7 +470,7 @@ const AGO = y => Math.log10(Math.max(2, 2030 - y)), AG0 = AGO(-4100), AG1 = AGO(
 function labR(d, g) {
   const tl = d.r.tl, GR = [[-3000, '기원전 3000'], [1, '1'], [1500, '1500'], [1900, '1900'], [2000, '2000']];
   const grid = GR.map(([y, t]) => `<u style="top:${(TX(y) * 100).toFixed(2)}%"><em>${t}</em></u>`).join('');
-  const ticks = tl.map(([y, c, ev, src]) => `<i class="${c}" data-y="${TX(y)}" style="top:${(TX(y) * 100).toFixed(2)}%" title="${esc(`${yTxt(y)} · ${ev} (${src}, 신뢰도 ${CFW[c][1]})`)}"><b>${yTxt(y)}</b></i>`).join('');
+  const ticks = tl.map(([y, c, ev, src]) => `<i class="${c}" data-y="${TX(y)}" style="top:${(TX(y) * 100).toFixed(2)}%" tabindex="0" data-t="${esc(ev)}" data-s="${esc(`${src} · 신뢰도 ${CFW[c][1]}`)}" data-yt="${esc(yTxt(y))}"><b>${yTxt(y)}</b></i>`).join('');
   const ps = sitesOf(g), grp = (k, name, list) => list.length ? `<div data-g="${k}"><i>${name} ${list.length}</i>${list.slice(0, 6).map(s => `<span>${esc(s.lab)}</span>`).join('')}${list.length > 6 ? `<span class="m">외 ${list.length - 6}곳</span>` : ''}</div>` : '';
   const sites = ps.length ? grp('old', '옛 산지', ps.filter(isOld)) + grp('now', '지금 · 미상', ps.filter(s => !isOld(s))) : '<div><i>산지 핀 -</i></div>';
   // v2.11.2: each column says what it is
@@ -470,16 +478,19 @@ function labR(d, g) {
 }
 // year labels beside the ticks, pushed apart so they do not overlap (px, after the panel has its height)
 function tlLay() {
-  const ax = T.sv.querySelector('.ax'); if (!ax) return; const H = ax.clientHeight, gapPx = 15; let last = -Infinity;
-  [...ax.querySelectorAll('i')].map(el => ({ el, y: +el.dataset.y * H })).sort((a, b) => a.y - b.y).forEach(o => {
-    const ly = Math.max(o.y, last + gapPx); last = ly; o.el.style.top = o.y + 'px'; o.el.querySelector('b').style.transform = `translateY(${(ly - o.y).toFixed(1)}px)`;
-  });
+  // v2.13.1 (사용자 261218 "확대됨에 따라 아랫부분 잘림"): labels pushed apart are then kept inside the axis — pushed back up from the bottom,
+  // and when there are more than fit, the gap shrinks to what fits
+  const ax = T.sv.querySelector('.ax'); if (!ax) return; const H = ax.clientHeight, O = [...ax.querySelectorAll('i')].map(el => ({ el, y: +el.dataset.y * H })).sort((a, b) => a.y - b.y);
+  if (!O.length) return; const fs = parseFloat(getComputedStyle(O[0].el.querySelector('b')).fontSize) || 12, gapPx = Math.min(fs * 1.25, H / O.length);
+  let last = -Infinity; O.forEach(o => { o.ly = Math.max(o.y, last + gapPx); last = o.ly });
+  let next = H; for (let i = O.length - 1; i >= 0; i--) { O[i].ly = Math.max(0, Math.min(O[i].ly, next)); next = O[i].ly - gapPx }
+  O.forEach(o => { o.el.style.top = o.y + 'px'; o.el.querySelector('b').style.transform = `translateY(${(o.ly - o.y).toFixed(1)}px)` });
 }
 // v2.10.0: the labels are a plain list (no core beside them to point at); only ④'s year labels still need pushing apart
 const stLay = () => { if (SG && CHS[CH][0] === 'r') tlLay() };
 
 function paint() {
-  if (!T) return; const g = SG, d = g && STORY[g.key];
+  if (!T) return; const tt = document.getElementById('tlTip'); if (tt) tt.classList.remove('on'); const g = SG, d = g && STORY[g.key];
   T.gn.textContent = g ? g.ko : '보석을 누르면 ① ~ ④'; T.box.classList.toggle('off', !g);
   T.tabs.forEach((b, i) => { b.disabled = !g; b.setAttribute('aria-selected', !!g && i === CH) }); T.pv.disabled = T.nx.disabled = !g;
   if (!g) { T.coreKey = null; return }
