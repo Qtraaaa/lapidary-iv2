@@ -10,13 +10,13 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2116';
-import { STORY, SITES, GEMS } from './data.js?v=2116';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2116';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2116';
-import { markLayer } from './shards.js?v=2116';
-import { flyTo } from './view.js?v=2116';
-import { kick } from './main.js?v=2116';
+import { TALE, TR, RING } from './config.js?v=2117';
+import { STORY, SITES, GEMS } from './data.js?v=2117';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2117';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2117';
+import { markLayer } from './shards.js?v=2117';
+import { flyTo } from './view.js?v=2117';
+import { kick } from './main.js?v=2117';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '이 보석이 생기는 환경', '기록의 역사']; // v2.11.2 chapter kicker
@@ -105,7 +105,7 @@ export function storyLayout() {
   if (SG && STORY[SG.key] && (!A || Math.abs(A.W - G.W) > .5 || Math.abs(A.Rin - G.Rin) > .5)) { T.sb.innerHTML = coreSvg(STORY[SG.key], SG); T.sb.querySelectorAll('.hits [data-go]').forEach(b => b.setAttribute('aria-current', +b.dataset.go === CH)) }
   stLay();
   // natural sizes (layout boxes, not affected by the fit transform)
-  stGeo = { gap, x0, x1, xl, xr, L: { b: bb, h: T.iL.offsetHeight }, R: { b: bb, h: T.iR.offsetHeight }, B: { x0: bx, x1: bx + G.W, y0: by, y1: by + G.H, Ri: G.Ri } }; stFitKey = ''; storyFit();
+  stGeo = { gap, x0, x1, xl, xr, L: { b: bb, h: T.iL.offsetHeight }, R: { b: bb, h: T.iR.offsetHeight, w: T.iR.scrollWidth }, B: { x0: bx, x1: bx + G.W, y0: by, y1: by + G.H, Ri: G.Ri } }; stFitKey = ''; storyFit();
 }
 // every frame (main.js) and after each layout: one side = the content's vertical span, the globe's half-width there, the room left beside it
 export function storyFit() {
@@ -114,7 +114,7 @@ export function storyFit() {
     const H = g.b[1] - g.b[0], c = (g.b[0] + g.b[1]) / 2, home = left ? stGeo.xl - stGeo.x0 : stGeo.x1 - stGeo.xr;
     let s = Math.min(1, H / Math.max(1, g.h)); const hh = g.h * s / 2, dy = Math.max(0, c - hh - L.gy, L.gy - (c + hh));
     const ext = dy < L.gR ? Math.sqrt(L.gR * L.gR - dy * dy) : 0, edge = left ? L.gx - ext - stGeo.gap : L.gx + ext + stGeo.gap;
-    const room = left ? edge - stGeo.x0 : stGeo.x1 - edge; s = Math.min(s, room / Math.max(1, home));
+    const room = left ? edge - stGeo.x0 : stGeo.x1 - edge; s = Math.min(s, room / Math.max(1, home, g.w || 0)); // v2.11.5: wider-than-column labels scale too
     const dx = left ? Math.min(0, edge - stGeo.xl) : Math.max(0, edge - stGeo.xr);
     inn.style.transform = dx || s < 1 ? `translateX(${dx.toFixed(1)}px) scale(${Math.max(0, s).toFixed(3)})` : '';
     el.classList.toggle('gone', s < TALE.FIT_MIN);
@@ -250,8 +250,16 @@ export function drawEnvGuide(now) {
   const b = T.sh.querySelector('.ev.on'); if (!b) return false;
   const k = reduce ? 1 : Math.max(0, Math.min(1, (now - ENV.t0) / 450)); if (k <= 0) return true;
   const cr = cv.getBoundingClientRect(), br = (b.querySelector('b') || b).getBoundingClientRect();
-  const ax = br.right - cr.left + 10, ay = br.top + br.height / 2 - cr.top;
+  const sr = T.sh.getBoundingClientRect(), ax = Math.max(br.right, sr.right) - cr.left + 10, ay = br.top + br.height / 2 - cr.top;
   ctx.save(); ctx.lineCap = 'round';
+  // v2.11.5 (사용자 261218 "ui 다 가린다"): the lines pass behind every text and panel — cut out of the drawing with an even-odd clip
+  ctx.beginPath(); ctx.rect(0, 0, cr.width, cr.height);
+  const hole = (el, p = 6) => { if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (r.width && r.height) ctx.rect(r.left - cr.left - p, r.top - cr.top - p, r.width + 2 * p, r.height + 2 * p) };
+  document.querySelectorAll('#coach, #guide.on, #more.on, .hud').forEach(e => hole(e));
+  T.L.querySelectorAll('.sk, .sl, .ss').forEach(e => hole(e)); hole(T.sh, 3);
+  if (!T.R.classList.contains('gone')) T.R.querySelectorAll('.lb, .tlv, .sites').forEach(e => hole(e));
+  if (!T.B.classList.contains('gone')) T.sb.querySelectorAll('.core').forEach(e => hole(e, 2));
+  ctx.clip('evenodd');
   ctx.globalAlpha = k; ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
   for (const g of ENV.gems) {
     if (!isFinite(g.cx)) continue; const dx = g.cx - ax, dy = g.cy - ay, d = Math.hypot(dx, dy), rr = (g.r || 8) + 5; if (d < rr + 4) continue;
