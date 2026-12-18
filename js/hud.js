@@ -1,12 +1,12 @@
 // HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
-import { CARD_MAX, TR } from './config.js?v=2110';
-import { GEMS } from './data.js?v=2110';
-import { V, S, reduce } from './state.js?v=2110';
-import { ease } from './projection.js?v=2110';
-import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2110';
-import { startFlash } from './flash.js?v=2110';
-import { kick, refresh } from './main.js?v=2110';
-import { storyOn, storyOff, storyCard } from './story.js?v=2110';
+import { CARD_MAX, TR } from './config.js?v=2111';
+import { GEMS } from './data.js?v=2111';
+import { V, S, reduce } from './state.js?v=2111';
+import { ease } from './projection.js?v=2111';
+import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2111';
+import { startFlash } from './flash.js?v=2111';
+import { kick, refresh } from './main.js?v=2111';
+import { storyOn, storyOff, storyCard } from './story.js?v=2111';
 
 const info = document.getElementById('info'), land = document.getElementById('land'), tg = document.getElementById('toggles');
 
@@ -163,6 +163,7 @@ export function initHud() {
   land.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) toggle(byKey(b.dataset.k), true) });
   // "자세히": short table popup
   const moreBtn = document.getElementById('moreBtn'), more = document.getElementById('more');
-  moreBtn.onclick = () => { const on = more.classList.toggle('on'); moreBtn.setAttribute('aria-expanded', on) };
+  moreBtn.onclick = () => { const on = more.classList.toggle('on'); moreBtn.setAttribute('aria-expanded', on); if (on) more.scrollTop = 0 };
+  document.getElementById('coachHelp').onclick = () => moreBtn.click(); // v2.11.0: the top line's 안내 button opens the same panel
   addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('on')) { more.classList.remove('on'); moreBtn.setAttribute('aria-expanded', false); e.preventDefault() } });
 }
