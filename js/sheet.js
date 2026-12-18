@@ -3,8 +3,8 @@
 // never showed (all countries, rock families of the record faces, survey colour families, the whole timeline, site pins, second checks).
 // Only values already cleared for the page (docs/DATA_SOURCES.md): Mindat as counts, story.json lines with their sources, Wikipedia coordinates.
 // A second shView lays all 26 gems side by side; a row there switches the lit gem.
-import { GEMS, STORY, SITES, SHEET } from './data.js?v=2127';
-import { reduce } from './state.js?v=2127';
+import { GEMS, STORY, SITES, SHEET } from './data.js?v=2128';
+import { reduce } from './state.js?v=2128';
 
 const shEsc = t => String(t ?? '-').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const shNf = v => v == null || v === '' ? '-' : Number(v).toLocaleString();
@@ -15,7 +15,7 @@ const shST = { historic: '옛 산지', active: '지금', unknown: '미상' };
 const shMainEnv = d => d && d.l && d.l.st ? (d.l.st.find(([, p]) => p) || d.l.st[0] || ['-'])[0] : '-';
 let shEl = null, shG = null, shView = 'g', shSortK = 'recs', shSortD = -1, shSwitching = false, shOnBack = null;
 
-export const sheetOn = () => document.body.classList.contains('sheet');
+export const sheetOn = () => document.body.classList.contains('shon');
 export const sheetSwitching = () => shSwitching;
 
 function shBuild() {
@@ -49,13 +49,13 @@ function shBack() { const f = shOnBack; sheetClose(); if (f) f() }
 
 export function sheetOpen(g, backFn) {
   if (!shEl) shBuild(); shG = g; shOnBack = backFn || null; shView = 'g'; shRender();
-  shEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('sheet');
+  shEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('shon');
   shEl.querySelector('.shB').scrollTop = 0;
   setTimeout(() => shEl.querySelector('.shX').focus({ preventScroll: true }), reduce ? 0 : 450);
 }
 export function sheetClose() {
   if (!shEl || !sheetOn()) return;
-  document.body.classList.remove('sheet'); shEl.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('shon'); shEl.setAttribute('aria-hidden', 'true');
   if (shEl.contains(document.activeElement)) document.activeElement.blur();
 }
 
