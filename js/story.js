@@ -10,14 +10,14 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2128';
-import { STORY, SITES, GEMS } from './data.js?v=2128';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2128';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2128';
-import { markLayer } from './shards.js?v=2128';
-import { flyTo } from './view.js?v=2128';
-import { kick } from './main.js?v=2128';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2128';
+import { TALE, TR, RING } from './config.js?v=2129';
+import { STORY, SITES, GEMS } from './data.js?v=2129';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2129';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2129';
+import { markLayer } from './shards.js?v=2129';
+import { flyTo } from './view.js?v=2129';
+import { kick } from './main.js?v=2129';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2129';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
