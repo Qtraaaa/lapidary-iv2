@@ -1,17 +1,17 @@
 // Lapidary demo — entry: load data, lay out, run the frame loop
 // draw order per frame: base (globe faces) -> ring layers -> landed shards -> flash -> gems -> flying shards -> site pins (zoomed in) -> story mark (① 이름)
-import { RING, RING_PAD, MINF_WIDE, MINF_NARROW, NARROW, SEAM, TALE } from './config.js?v=2120';
-import { load, GEMS, MAP } from './data.js?v=2120';
-import { L, S, cv, ctx, reduce } from './state.js?v=2120';
-import { buildGeo } from './projection.js?v=2120';
-import { base, makeBase, renderBase } from './base.js?v=2120';
-import { initGems, place, gemVis, makeSprites, prebuildGlows, drawGem, drawRings } from './gems.js?v=2120';
-import { reproj, makeLayer, drawLanded, drawFlying } from './shards.js?v=2120';
-import { drawFlash } from './flash.js?v=2120';
-import { pinVis, drawPins } from './pins.js?v=2120';
-import { show, initHud } from './hud.js?v=2120';
-import { applyView, initView } from './view.js?v=2120';
-import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js?v=2120';
+import { RING, RING_PAD, MINF_WIDE, MINF_NARROW, NARROW, SEAM, TALE } from './config.js?v=2121';
+import { load, GEMS, MAP } from './data.js?v=2121';
+import { L, S, cv, ctx, reduce } from './state.js?v=2121';
+import { buildGeo } from './projection.js?v=2121';
+import { base, makeBase, renderBase } from './base.js?v=2121';
+import { initGems, place, gemVis, makeSprites, prebuildGlows, drawGem, drawRings } from './gems.js?v=2121';
+import { reproj, makeLayer, drawLanded, drawFlying } from './shards.js?v=2121';
+import { drawFlash } from './flash.js?v=2121';
+import { pinVis, drawPins } from './pins.js?v=2121';
+import { show, initHud } from './hud.js?v=2121';
+import { applyView, initView } from './view.js?v=2121';
+import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js?v=2121';
 
 let raf = 0, viewDirty = false;
 export function kick() { if (!raf) raf = requestAnimationFrame(frame) }
@@ -44,7 +44,9 @@ export function refresh() { renderBase(); reproj(); kick() }
 function layout() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); L.dpr = dpr; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const W = r.width, H = r.height, wide = W > NARROW; L.minf = wide ? MINF_WIDE : MINF_NARROW; L.W = W; L.H = H;
-  L.R0 = Math.min(H, W) * 0.5 / (RING[2].k + RING_PAD); L.cx0 = W / 2; L.cy0 = H / 2; L.gr0 = L.R0 * (wide ? 0.105 : 0.1); applyView();
+  // v2.11.9 (사용자 261218 "뒷 보석들이 저 안내 줄에 가려짐"): on wide screens the orbits fit below the top-centre guide line, not under it
+  const co = document.getElementById('coach'), top = co && !matchMedia('(max-width:760px)').matches && co.getClientRects().length ? Math.max(0, co.getBoundingClientRect().bottom - r.top + 4) : 0, Hv = H - top;
+  L.R0 = Math.min(Hv, W) * 0.5 / (RING[2].k + RING_PAD); L.cx0 = W / 2; L.cy0 = top + Hv / 2; L.gr0 = L.R0 * (wide ? 0.105 : 0.1); applyView();
   L.lab = Math.max(11, Math.min(15, L.gr0 * 0.5));
   const s = Math.min(W / MAP.w, H / MAP.h); L.ms = s; L.mx = (W - MAP.w * s) / 2; L.my = (H - MAP.h * s) / 2; // flat-map frame, only to aim far-side shards
   makeSprites(); kick();

@@ -10,13 +10,13 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2120';
-import { STORY, SITES, GEMS } from './data.js?v=2120';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2120';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2120';
-import { markLayer } from './shards.js?v=2120';
-import { flyTo } from './view.js?v=2120';
-import { kick } from './main.js?v=2120';
+import { TALE, TR, RING } from './config.js?v=2121';
+import { STORY, SITES, GEMS } from './data.js?v=2121';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2121';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2121';
+import { markLayer } from './shards.js?v=2121';
+import { flyTo } from './view.js?v=2121';
+import { kick } from './main.js?v=2121';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '이 보석이 생기는 환경', '기록의 역사']; // v2.11.2 chapter kicker
@@ -54,7 +54,7 @@ export function initStory() {
   setInterval(coach, 250);
   const info = document.getElementById('info');
   info.insertAdjacentHTML('beforeend', `<section class="st" aria-label="이야기"><h3>이야기 · <span class="gn">보석을 누르면 ① ~ ④</span></h3>
-<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 ① ~ ④">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${i + 1}</em>${t}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
+<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 ① ~ ④">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${'①②③④'[i]}</em>${CHK[i]}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
   document.querySelector('.stagebox').insertAdjacentHTML('afterend', `<div class="story off" id="story" role="tabpanel" aria-live="polite">
 <section class="sgL"><div class="in"><p class="sk"></p><div class="sh"></div><p class="sl"></p><p class="ss"></p></div></section><section class="sgR"><div class="in"><div class="sv"></div></div></section><section class="sgB"><div class="sb"></div></section></div>`);
   const st = info.lastElementChild, box = document.getElementById('story');

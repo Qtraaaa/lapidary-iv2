@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.11.8 (위 안내 줄의 다음 장을 '② 이름이 가리킨 색' 식으로 · ‹ 버튼 가운데 정렬 | v2.11.7 = 카드 이름표 칸 5.4 → 8.4rem: 긴 이름표가 막대에 겹치던 것 | v2.11.6 = ③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.11.9 (왼쪽 아래 탭도 장 제목 그대로 2×2 · 넓은 화면에서 궤도를 위 안내 줄 아래로: 보석이 안내 줄에 가리지 않게 | v2.11.8 = 위 안내 줄의 다음 장을 '② 이름이 가리킨 색' 식으로 · ‹ 버튼 가운데 정렬 | v2.11.7 = 카드 이름표 칸 5.4 → 8.4rem: 긴 이름표가 막대에 겹치던 것 | v2.11.6 = ③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -96,8 +96,10 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .st{width:19rem;margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--line);color:var(--mute);font-size:.75rem;line-height:1.3;pointer-events:auto;transition:opacity .3s}
 .st.dim{opacity:.4}
 .st h3{font-size:.7rem;font-weight:500;color:var(--mute);margin:0 0 .45rem;letter-spacing:.02em}
-.sn{display:grid;grid-template-columns:1fr 1.9rem 1.9rem;gap:.25rem}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem}
+.sn{display:grid;grid-template-columns:1fr 1.9rem 1.9rem;gap:.25rem;align-items:stretch}
+.sn>.pv,.sn>.nx{height:auto} /* v2.11.9 the arrows span both tab rows */
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.25rem} /* v2.11.9 (사용자 261218 "탭 변경도 진행"): 2×2, tabs carry the chapter titles */
+.tabs button{text-align:left;padding:0 .55rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sn button{font-size:.76rem;color:var(--mute);background:var(--chip);border:0;border-radius:.4rem;height:1.8rem;padding:0;cursor:pointer;transition:background-color .2s,color .2s}
 .sn button em{font-style:normal;font-size:.64rem;color:var(--dim);margin-right:.3em;font-variant-numeric:tabular-nums}
 .sn button[aria-selected="true"]{color:#141414;background:var(--ink);font-weight:700}
@@ -1553,7 +1555,7 @@ function initStory() {
   setInterval(coach, 250);
   const info = document.getElementById('info');
   info.insertAdjacentHTML('beforeend', `<section class="st" aria-label="이야기"><h3>이야기 · <span class="gn">보석을 누르면 ① ~ ④</span></h3>
-<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 ① ~ ④">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${i + 1}</em>${t}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
+<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 ① ~ ④">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${'①②③④'[i]}</em>${CHK[i]}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
   document.querySelector('.stagebox').insertAdjacentHTML('afterend', `<div class="story off" id="story" role="tabpanel" aria-live="polite">
 <section class="sgL"><div class="in"><p class="sk"></p><div class="sh"></div><p class="sl"></p><p class="ss"></p></div></section><section class="sgR"><div class="in"><div class="sv"></div></div></section><section class="sgB"><div class="sb"></div></section></div>`);
   const st = info.lastElementChild, box = document.getElementById('story');
@@ -2105,7 +2107,9 @@ function refresh() { renderBase(); reproj(); kick() }
 function layout() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); L.dpr = dpr; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const W = r.width, H = r.height, wide = W > NARROW; L.minf = wide ? MINF_WIDE : MINF_NARROW; L.W = W; L.H = H;
-  L.R0 = Math.min(H, W) * 0.5 / (RING[2].k + RING_PAD); L.cx0 = W / 2; L.cy0 = H / 2; L.gr0 = L.R0 * (wide ? 0.105 : 0.1); applyView();
+  // v2.11.9 (사용자 261218 "뒷 보석들이 저 안내 줄에 가려짐"): on wide screens the orbits fit below the top-centre guide line, not under it
+  const co = document.getElementById('coach'), top = co && !matchMedia('(max-width:760px)').matches && co.getClientRects().length ? Math.max(0, co.getBoundingClientRect().bottom - r.top + 4) : 0, Hv = H - top;
+  L.R0 = Math.min(Hv, W) * 0.5 / (RING[2].k + RING_PAD); L.cx0 = W / 2; L.cy0 = top + Hv / 2; L.gr0 = L.R0 * (wide ? 0.105 : 0.1); applyView();
   L.lab = Math.max(11, Math.min(15, L.gr0 * 0.5));
   const s = Math.min(W / MAP.w, H / MAP.h); L.ms = s; L.mx = (W - MAP.w * s) / 2; L.my = (H - MAP.h * s) / 2; // flat-map frame, only to aim far-side shards
   makeSprites(); kick();
