@@ -10,13 +10,13 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2117';
-import { STORY, SITES, GEMS } from './data.js?v=2117';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2117';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2117';
-import { markLayer } from './shards.js?v=2117';
-import { flyTo } from './view.js?v=2117';
-import { kick } from './main.js?v=2117';
+import { TALE, TR, RING } from './config.js?v=2118';
+import { STORY, SITES, GEMS } from './data.js?v=2118';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2118';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2118';
+import { markLayer } from './shards.js?v=2118';
+import { flyTo } from './view.js?v=2118';
+import { kick } from './main.js?v=2118';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '이 보석이 생기는 환경', '기록의 역사']; // v2.11.2 chapter kicker
@@ -254,7 +254,8 @@ export function drawEnvGuide(now) {
   ctx.save(); ctx.lineCap = 'round';
   // v2.11.5 (사용자 261218 "ui 다 가린다"): the lines pass behind every text and panel — cut out of the drawing with an even-odd clip
   ctx.beginPath(); ctx.rect(0, 0, cr.width, cr.height);
-  const hole = (el, p = 6) => { if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (r.width && r.height) ctx.rect(r.left - cr.left - p, r.top - cr.top - p, r.width + 2 * p, r.height + 2 * p) };
+  const HO = [], hole = (el, p = 6) => { if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const h = [r.left - cr.left - p, r.top - cr.top - p, r.width + 2 * p, r.height + 2 * p]; HO.push(h); ctx.rect(...h) };
+  const hit = (x, y, w, h) => HO.some(([a, b, c, d]) => x < a + c && x + w > a && y < b + d && y + h > b);
   document.querySelectorAll('#coach, #guide.on, #more.on, .hud').forEach(e => hole(e));
   T.L.querySelectorAll('.sk, .sl, .ss').forEach(e => hole(e)); hole(T.sh, 3);
   if (!T.R.classList.contains('gone')) T.R.querySelectorAll('.lb, .tlv, .sites').forEach(e => hole(e));
@@ -267,8 +268,11 @@ export function drawEnvGuide(now) {
     ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke(); ctx.setLineDash([]);
     ctx.globalAlpha = k; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(g.cx, g.cy, rr, 0, Math.PI * 2); ctx.stroke();
-    const left = g.cx < L.gx, lx = g.cx + (left ? -(rr + 6) : rr + 6);
-    ctx.font = '700 13px "Noto Sans KR",sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = left ? 'right' : 'left';
+    // the name goes on the side away from the globe, else the other side, else it is left out (never half under a panel)
+    ctx.font = '700 13px "Noto Sans KR",sans-serif'; ctx.textBaseline = 'middle'; const tw = ctx.measureText(g.ko).width;
+    let left = g.cx < L.gx; const fits = lf => !hit(lf ? g.cx - rr - 6 - tw : g.cx + rr + 6, g.cy - 9, tw, 18);
+    if (!fits(left)) { if (fits(!left)) left = !left; else continue }
+    const lx = g.cx + (left ? -(rr + 6) : rr + 6); ctx.textAlign = left ? 'right' : 'left';
     ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(14,14,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(g.ko, lx, g.cy); ctx.fillStyle = '#f3f2ee'; ctx.fillText(g.ko, lx, g.cy);
   }
   ctx.restore(); return k < 1;

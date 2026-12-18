@@ -1,17 +1,17 @@
 // Lapidary demo — entry: load data, lay out, run the frame loop
 // draw order per frame: base (globe faces) -> ring layers -> landed shards -> flash -> gems -> flying shards -> site pins (zoomed in) -> story mark (① 이름)
-import { RING, RING_PAD, MINF_WIDE, MINF_NARROW, NARROW, SEAM, TALE } from './config.js?v=2117';
-import { load, GEMS, MAP } from './data.js?v=2117';
-import { L, S, cv, ctx, reduce } from './state.js?v=2117';
-import { buildGeo } from './projection.js?v=2117';
-import { base, makeBase, renderBase } from './base.js?v=2117';
-import { initGems, place, gemVis, makeSprites, prebuildGlows, drawGem, drawRings } from './gems.js?v=2117';
-import { reproj, makeLayer, drawLanded, drawFlying } from './shards.js?v=2117';
-import { drawFlash } from './flash.js?v=2117';
-import { pinVis, drawPins } from './pins.js?v=2117';
-import { show, initHud } from './hud.js?v=2117';
-import { applyView, initView } from './view.js?v=2117';
-import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js?v=2117';
+import { RING, RING_PAD, MINF_WIDE, MINF_NARROW, NARROW, SEAM, TALE } from './config.js?v=2118';
+import { load, GEMS, MAP } from './data.js?v=2118';
+import { L, S, cv, ctx, reduce } from './state.js?v=2118';
+import { buildGeo } from './projection.js?v=2118';
+import { base, makeBase, renderBase } from './base.js?v=2118';
+import { initGems, place, gemVis, makeSprites, prebuildGlows, drawGem, drawRings } from './gems.js?v=2118';
+import { reproj, makeLayer, drawLanded, drawFlying } from './shards.js?v=2118';
+import { drawFlash } from './flash.js?v=2118';
+import { pinVis, drawPins } from './pins.js?v=2118';
+import { show, initHud } from './hud.js?v=2118';
+import { applyView, initView } from './view.js?v=2118';
+import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js?v=2118';
 
 let raf = 0, viewDirty = false;
 export function kick() { if (!raf) raf = requestAnimationFrame(frame) }

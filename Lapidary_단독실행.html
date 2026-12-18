@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.11.5 (③ 가이드 선은 글·안내 줄·패널 뒤로 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.11.6 (③ 가이드 선은 글·안내 줄·패널 뒤로 · 보석 이름은 패널에 걸리면 반대편, 그래도 걸리면 생략 · 오른쪽 글이 칸보다 넓으면 함께 줄임 | v2.11.4 = 가상 사용자 테스트: 보석에 올리면 궤도 멈춤 · 고르기 전에는 카드가 빈 안내 | v2.11.3 = 불러오는 동안 안내 줄에 '불러오는 중' · 좌표 있는 기록과 전체 기록 구분 | v2.11.2 = v2.11.1 + 장 제목 '3 땅' → '③ 이 보석이 생기는 환경' 식 · 숫자 목록마다 무엇을 센 것인지 제목 · 카드 이름표를 읽히는 말로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1753,7 +1753,8 @@ function drawEnvGuide(now) {
   ctx.save(); ctx.lineCap = 'round';
   // v2.11.5 (사용자 261218 "ui 다 가린다"): the lines pass behind every text and panel — cut out of the drawing with an even-odd clip
   ctx.beginPath(); ctx.rect(0, 0, cr.width, cr.height);
-  const hole = (el, p = 6) => { if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (r.width && r.height) ctx.rect(r.left - cr.left - p, r.top - cr.top - p, r.width + 2 * p, r.height + 2 * p) };
+  const HO = [], hole = (el, p = 6) => { if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const h = [r.left - cr.left - p, r.top - cr.top - p, r.width + 2 * p, r.height + 2 * p]; HO.push(h); ctx.rect(...h) };
+  const hit = (x, y, w, h) => HO.some(([a, b, c, d]) => x < a + c && x + w > a && y < b + d && y + h > b);
   document.querySelectorAll('#coach, #guide.on, #more.on, .hud').forEach(e => hole(e));
   T.L.querySelectorAll('.sk, .sl, .ss').forEach(e => hole(e)); hole(T.sh, 3);
   if (!T.R.classList.contains('gone')) T.R.querySelectorAll('.lb, .tlv, .sites').forEach(e => hole(e));
@@ -1766,8 +1767,11 @@ function drawEnvGuide(now) {
     ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = g.rep; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke(); ctx.setLineDash([]);
     ctx.globalAlpha = k; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(g.cx, g.cy, rr, 0, Math.PI * 2); ctx.stroke();
-    const left = g.cx < L.gx, lx = g.cx + (left ? -(rr + 6) : rr + 6);
-    ctx.font = '700 13px "Noto Sans KR",sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = left ? 'right' : 'left';
+    // the name goes on the side away from the globe, else the other side, else it is left out (never half under a panel)
+    ctx.font = '700 13px "Noto Sans KR",sans-serif'; ctx.textBaseline = 'middle'; const tw = ctx.measureText(g.ko).width;
+    let left = g.cx < L.gx; const fits = lf => !hit(lf ? g.cx - rr - 6 - tw : g.cx + rr + 6, g.cy - 9, tw, 18);
+    if (!fits(left)) { if (fits(!left)) left = !left; else continue }
+    const lx = g.cx + (left ? -(rr + 6) : rr + 6); ctx.textAlign = left ? 'right' : 'left';
     ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(14,14,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(g.ko, lx, g.cy); ctx.fillStyle = '#f3f2ee'; ctx.fillText(g.ko, lx, g.cy);
   }
   ctx.restore(); return k < 1;
