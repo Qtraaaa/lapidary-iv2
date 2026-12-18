@@ -1,18 +1,18 @@
 // Lapidary demo — entry: load data, lay out, run the frame loop
 // draw order per frame: base (globe faces) -> ring layers -> landed shards -> flash -> gems -> flying shards -> site pins (zoomed in) -> story mark (① 이름)
-import { RING, RING_PAD, MINF_WIDE, MINF_NARROW, NARROW, SEAM, TALE } from './config.js?v=2140';
-import { load, GEMS, MAP } from './data.js?v=2140';
-import { L, S, cv, ctx, reduce } from './state.js?v=2140';
-import { buildGeo } from './projection.js?v=2140';
-import { base, makeBase, renderBase } from './base.js?v=2140';
-import { initGems, place, gemVis, makeSprites, prebuildGlows, drawGem, drawRings } from './gems.js?v=2140';
-import { reproj, makeLayer, drawLanded, drawFlying } from './shards.js?v=2140';
-import { drawFlash } from './flash.js?v=2140';
-import { pinVis, drawPins } from './pins.js?v=2140';
-import { show, initHud } from './hud.js?v=2140';
-import { applyView, initView } from './view.js?v=2140';
-import { initKorea } from './korea.js?v=2140';
-import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js?v=2140';
+import { RING, RING_PAD, MINF_WIDE, MINF_NARROW, NARROW, SEAM, TALE } from './config.js?v=2141';
+import { load, GEMS, MAP } from './data.js?v=2141';
+import { L, S, cv, ctx, reduce } from './state.js?v=2141';
+import { buildGeo } from './projection.js?v=2141';
+import { base, makeBase, renderBase } from './base.js?v=2141';
+import { initGems, place, gemVis, makeSprites, prebuildGlows, drawGem, drawRings } from './gems.js?v=2141';
+import { reproj, makeLayer, drawLanded, drawFlying } from './shards.js?v=2141';
+import { drawFlash } from './flash.js?v=2141';
+import { pinVis, drawPins } from './pins.js?v=2141';
+import { show, initHud } from './hud.js?v=2141';
+import { applyView, initView } from './view.js?v=2141';
+import { initKorea } from './korea.js?v=2141';
+import { initStory, storyTick, drawStoryMark, drawEnvOverlay, drawEnvGuide, storyLayout, storyFit } from './story.js?v=2141';
 
 let raf = 0, viewDirty = false;
 export function kick() { if (!raf) raf = requestAnimationFrame(frame) }

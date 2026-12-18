@@ -10,20 +10,20 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2140';
-import { STORY, SITES, GEMS } from './data.js?v=2140';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2140';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2140';
-import { markLayer } from './shards.js?v=2140';
-import { flyTo } from './view.js?v=2140';
-import { kick } from './main.js?v=2140';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2140';
+import { TALE, TR, RING } from './config.js?v=2141';
+import { STORY, SITES, GEMS } from './data.js?v=2141';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2141';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2141';
+import { markLayer } from './shards.js?v=2141';
+import { flyTo } from './view.js?v=2141';
+import { kick } from './main.js?v=2141';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2141';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
 const CFW = { h: ['●', '높음'], m: ['◐', '중간'], l: ['○', '낮음'] };
 const DEG = Math.PI / 180, EYRS = [1814, 1912, 1930, 1941, 1948];
-let SG = null, CH = 0, T = null, eraRun = null, markT0 = 0, pinT0 = 0;
+let SG = null, CH = 0, T = null, eraRun = null, LK = null, markT0 = 0, pinT0 = 0;
 const stTimers = [];
 const later = (f, ms) => { if (ms > 0 && !reduce) stTimers.push(setTimeout(f, ms)); else f() };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -47,6 +47,7 @@ function coach() {
   else {
     a = `지구를 누르면 다음 장, ${NEXT()}`;
     b = CH === 2 ? '왼쪽 환경 이름에 마우스를 올리면 같은 환경 보석들이 지구에 겹쳐 보임 · 빈 곳이나 Esc는 처음 화면'
+      : CH === 1 ? '아래 호의 구역에 마우스를 올리거나 누르면 그 색으로 고정 · 빈 곳이나 Esc는 처음 화면'
       : '← → 키, 왼쪽 아래 ① ~ ⑤ 탭으로도 넘김 · 빈 곳이나 Esc는 처음 화면';
   }
   const k = a + '|' + b; if (el.dataset.k === k) return; el.dataset.k = k;
@@ -66,6 +67,12 @@ export function initStory() {
   T.tabs.forEach(b => { b.onclick = () => storyGo(+b.dataset.i) });
   T.sb.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) storyGo(+b.dataset.go) }); // v2.9.0: core sections
   T.sb.addEventListener('keydown', e => { const b = e.target.closest('[data-go]'); if (b && (e.key === 'Enter' || e.key === ' ')) { storyGo(+b.dataset.go); e.preventDefault() } });
+  // v2.13.7 (사용자 261218 "호의 각 구역에 호버링하거나 클릭하면 그 색상 그룹으로 고정"): the arc's sections pick the colours on the shards and keep them
+  const cgOf = e => e.target.closest && e.target.closest('.core .cg');
+  T.sb.addEventListener('pointerover', e => { const g = cgOf(e); if (g && e.pointerType === 'mouse') eraLock(+g.dataset.s) });
+  T.sb.addEventListener('click', e => { const g = cgOf(e); if (g) eraLock(+g.dataset.s) });
+  T.sb.addEventListener('focusin', e => { const g = cgOf(e); if (g) eraLock(+g.dataset.s) });
+  T.sb.addEventListener('keydown', e => { const g = cgOf(e); if (g && (e.key === 'Enter' || e.key === ' ')) { eraLock(+g.dataset.s); e.preventDefault() } });
   T.pv.onclick = () => storyStep(-1); T.nx.onclick = () => storyStep(1);
   // v2.13.1 (사용자 261218 "호버링해도 그해 사건 안 뜸"): the year's event shows at once in its own tip (the browser title tip was slow and the 1px tick hard to hit)
   const tip = document.createElement('div'); tip.id = 'tlTip'; tip.className = 'tlt'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
@@ -157,7 +164,7 @@ export function storyGo(i) { if (!SG) return; if (sheetOn()) sheetClose(); CH = 
 
 function quiet() {
   while (stTimers.length) clearTimeout(stTimers.pop()); mineT0 = 0; envSet(null);
-  if (eraRun || S.pal) { eraRun = null; S.pal = null; markLayer() }
+  if (eraRun || S.pal || LK) { eraRun = null; LK = null; S.pal = null; markLayer() }
   if (T) T.box.classList.remove('era');
   S.pinGrp = null; S.pinK = null;
 }
@@ -221,6 +228,15 @@ function eraMark(slot, head) {
   if (!T) return; T.box.classList.add('era'); T.box.querySelectorAll('[data-s]').forEach(el => el.classList.toggle('on', +el.dataset.s === slot));
   if (head) { T.sh.innerHTML = eraHead(head[0], head[1]); remeasure(); stFade([T.sh]) }
 }
+// slot 0–4 = an old dictionary (EYRS), 5 = the 2010 survey (the gem's own colours); the shards blend over MIX from what they show now, then stay
+function eraLock(slot) {
+  if (!SG || CH !== 1 || (LK && LK.slot === slot && !eraRun)) return;
+  const d = STORY[SG.key], e = slot === 5 ? null : d && d.c.er.find(x => EYRS.indexOf(x[0]) === slot); if (slot !== 5 && !e) return;
+  const rgb = h => [1, 3, 5].map(j => parseInt(h.substr(j, 2), 16)), p = S.pal && S.pal.g === SG ? S.pal : null;
+  const cur = p ? (p.k >= .5 ? p.b : p.a) : null, b = e ? e[2].map(c => rgb(c[1])) : null;
+  eraRun = null; LK = { slot, g: SG, a: cur, b, t0: performance.now() };
+  eraMark(slot, e ? [e[2].map(c => c[0]).filter((v, i, a) => a.indexOf(v) === i).join(' · '), `${e[1]} ${e[0]}`] : [`${SG.ko}의 설문 색`, '2010 xkcd 색 설문']); kick();
+}
 const eraHead = (b, i) => `<div class="erh"><b>${esc(b)}</b><i>${esc(i)}</i></div>`;
 function pinMark(grp) { if (T) T.sv.querySelectorAll('.sites [data-g]').forEach(el => el.classList.toggle('on', el.dataset.g === grp)) }
 
@@ -237,6 +253,11 @@ export function storyTick(now) {
       if (i === R.steps.length - 1 && k >= 1) { eraRun = null; S.pal = null; markLayer(); if (T) T.box.classList.remove('era') }
     }
     busy = true;
+  }
+  if (LK) {
+    const k = reduce ? 1 : ease(Math.min(1, (now - LK.t0) / TALE.MIX));
+    if (!S.pal || S.pal.g !== LK.g || S.pal.a !== LK.a || S.pal.b !== LK.b || S.pal.k !== k) { S.pal = { g: LK.g, a: LK.a, b: LK.b, k }; markLayer() }
+    if (k < 1) busy = true;
   }
   if (S.pinGrp && S.pinK != null && S.pinK < 1) { S.pinK = Math.min(1, (now - pinT0) / 420); busy = true }
   return busy;
@@ -408,9 +429,9 @@ const dictsOf = d => d.c.er.slice().sort((p, q) => q[0] - p[0]);
 function coreSvg(d, g) {
   A = arcGeo(); const er = dictsOf(d), ZC = er.length ? { s: [0, .5], d: [.5, 1] } : { s: [0, 1], d: [1, 1] }, Y = k => ZC[k].map(v => v * ZH); let h = '';
   { const [a, b] = Y('s'), cs = g.cells.map(c => c.c), st = Math.max(1, Math.ceil(cs.length / 240)), pick = cs.filter((_, i) => i % st === 0), n = pick.length, rows = Math.ceil(n / 3), hh = (b - a) / rows;
-    h += `<g data-c="c" data-s="5">${pick.map((c, i) => rect(a + Math.floor(i / 3) * hh, hh, c, (i % 3) * 20, 20.6)).join('')}</g>` }
+    h += `<g class="cg" data-c="c" data-s="5" tabindex="0" role="button" aria-label="2010 설문 색으로 고정">${pick.map((c, i) => rect(a + Math.floor(i / 3) * hh, hh, c, (i % 3) * 20, 20.6)).join('')}</g>` }
   if (er.length) { const [a, b] = Y('d'), sh = (b - a) / er.length;
-    h += er.map((e, i) => { const y0 = a + i * sh, bh = sh / e[2].length; return `<g data-c="c" data-s="${EYRS.indexOf(e[0])}">${e[2].map((c, j) => rect(y0 + j * bh, bh, c[1])).join('')}</g>` }).join('') }
+    h += er.map((e, i) => { const y0 = a + i * sh, bh = sh / e[2].length; return `<g class="cg" data-c="c" data-s="${EYRS.indexOf(e[0])}" tabindex="0" role="button" aria-label="${e[0]} ${esc(e[1])} 색으로 고정">${e[2].map((c, j) => rect(y0 + j * bh, bh, c[1])).join('')}</g>` }).join('') }
   const cap = (a, b, t) => { const q = aT((a + b) / 2), x = A.cx + A.Rc * Math.cos(q), y = A.cy + A.Rc * Math.sin(q); return `<text data-c="c" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${t}</text>` };
   return `<div class="cw" style="height:${A.H.toFixed(1)}px"><svg class="core" width="${A.W.toFixed(1)}" height="${A.H.toFixed(1)}" viewBox="0 0 ${A.W.toFixed(1)} ${A.H.toFixed(1)}">`
     + h + `<g class="cap">${cap(...ZC.s, '2010 설문 색')}${er.length ? cap(...ZC.d, `옛 색 사전 ${er.length}권`) : ''}</g></svg></div>`;
