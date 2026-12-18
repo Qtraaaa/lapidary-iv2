@@ -1,12 +1,12 @@
 // HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
-import { CARD_MAX, TR } from './config.js?v=2122';
-import { GEMS } from './data.js?v=2122';
-import { V, S, reduce } from './state.js?v=2122';
-import { ease } from './projection.js?v=2122';
-import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2122';
-import { startFlash } from './flash.js?v=2122';
-import { kick, refresh } from './main.js?v=2122';
-import { storyOn, storyOff, storyCard } from './story.js?v=2122';
+import { CARD_MAX, TR } from './config.js?v=2123';
+import { GEMS } from './data.js?v=2123';
+import { V, S, reduce } from './state.js?v=2123';
+import { ease } from './projection.js?v=2123';
+import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2123';
+import { startFlash } from './flash.js?v=2123';
+import { kick, refresh } from './main.js?v=2123';
+import { storyOn, storyOff, storyCard } from './story.js?v=2123';
 
 const info = document.getElementById('info'), land = document.getElementById('land'), tg = document.getElementById('toggles');
 
@@ -169,5 +169,10 @@ export function initHud() {
   const gSet = on => { gp.classList.toggle('on', on); gBtn.setAttribute('aria-expanded', on); if (on) { more.classList.remove('on'); moreBtn.setAttribute('aria-expanded', false) } };
   gBtn.onclick = () => gSet(!gp.classList.contains('on')); gp.querySelector('.gx').onclick = () => { gSet(false); gBtn.focus() };
   addEventListener('keydown', e => { if (e.key === 'Escape' && gp.classList.contains('on')) { gSet(false); e.preventDefault() } });
+  // v2.11.11 the i panel: hover or focus shows it (CSS), a press keeps it open, Esc or a press elsewhere closes it
+  const ib = document.getElementById('ib'), itr = ib.closest('.tr'), iSet = on => { itr.classList.toggle('on', on); ib.setAttribute('aria-expanded', on) };
+  ib.addEventListener('click', () => iSet(!itr.classList.contains('on')));
+  addEventListener('pointerdown', e => { if (itr.classList.contains('on') && !itr.contains(e.target)) iSet(false) });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && itr.classList.contains('on')) { iSet(false); ib.blur(); e.preventDefault() } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('on')) { more.classList.remove('on'); moreBtn.setAttribute('aria-expanded', false); e.preventDefault() } });
 }

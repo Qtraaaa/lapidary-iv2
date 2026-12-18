@@ -10,13 +10,13 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2122';
-import { STORY, SITES, GEMS } from './data.js?v=2122';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2122';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2122';
-import { markLayer } from './shards.js?v=2122';
-import { flyTo } from './view.js?v=2122';
-import { kick } from './main.js?v=2122';
+import { TALE, TR, RING } from './config.js?v=2123';
+import { STORY, SITES, GEMS } from './data.js?v=2123';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2123';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2123';
+import { markLayer } from './shards.js?v=2123';
+import { flyTo } from './view.js?v=2123';
+import { kick } from './main.js?v=2123';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '이 보석이 생기는 환경', '기록의 역사']; // v2.11.2 chapter kicker
@@ -257,7 +257,7 @@ export function drawEnvGuide(now) {
   ctx.beginPath(); ctx.rect(0, 0, cr.width, cr.height);
   const HO = [], hole = (el, p = 6) => { if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const h = [r.left - cr.left - p, r.top - cr.top - p, r.width + 2 * p, r.height + 2 * p]; HO.push(h); ctx.rect(...h) };
   const hit = (x, y, w, h) => HO.some(([a, b, c, d]) => x < a + c && x + w > a && y < b + d && y + h > b);
-  document.querySelectorAll('#coach, #guide.on, #more.on, .hud').forEach(e => hole(e));
+  document.querySelectorAll('#coach, #guide.on, #more.on, .hud, #ipanel').forEach(e => hole(e));
   T.L.querySelectorAll('.sk, .sl, .ss').forEach(e => hole(e)); hole(T.sh, 3);
   if (!T.R.classList.contains('gone')) T.R.querySelectorAll('.lb, .tlv, .sites').forEach(e => hole(e));
   if (!T.B.classList.contains('gone')) T.sb.querySelectorAll('.core').forEach(e => hole(e, 2));
