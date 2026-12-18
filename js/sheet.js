@@ -3,8 +3,8 @@
 // never showed (all countries, rock families of the record faces, survey colour families, the whole timeline, site pins, second checks).
 // Only values already cleared for the page (docs/DATA_SOURCES.md): Mindat as counts, story.json lines with their sources, Wikipedia coordinates.
 // A second shView lays all 26 gems side by side; a row there switches the lit gem.
-import { GEMS, STORY, SITES, SHEET } from './data.js?v=2129';
-import { reduce } from './state.js?v=2129';
+import { GEMS, STORY, SITES, SHEET } from './data.js?v=2130';
+import { reduce } from './state.js?v=2130';
 
 const shEsc = t => String(t ?? '-').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const shNf = v => v == null || v === '' ? '-' : Number(v).toLocaleString();
@@ -89,7 +89,7 @@ function shGemHTML(g) {
   const colS = shSec('②', '이름이 가리킨 색', shKv([
     ['2010 색 설문', g.n ? `‘${shEsc(g.ko)}’ 이름에 사람들이 고른 색 <b>${shNf(g.n)}</b>개` : '설문에 이 이름이 없음 · 원판은 작업자가 고른 임의 색'],
     ['설문 색의 계열', hue ? shBars(hue.map(([k, v]) => [k, v, shHUEC[k]]), 100, 'pc') : '-'],
-    ['옛 색 사전', er.length ? `<table class="tb dict"><tbody>${er.map(([y, nm, cs]) => `<tr><td>${y}</td><td>${shEsc(nm)}</td><td>${cs.map(([t, hx]) => `<span class="sw"><i style="background:${shEsc(hx)}"></i>${shEsc(t)}</span>`).join('')}</td></tr>`).join('')}</tbody></table>` : (c.hs ? '5권 어디에도 이 이름의 색이 없음' : '-')],
+    ['옛 색 사전', er.length ? `<ol class="ls">${er.map(([y, nm, cs]) => `<li><span class="y">${y}</span><div><small>${shEsc(nm)}</small><p>${cs.map(([t, hx]) => `<span class="sw"><i style="background:${shEsc(hx)}"></i>${shEsc(t)}</span>`).join('')}</p></div></li>`).join('')}</ol>` : (c.hs ? '5권 어디에도 이 이름의 색이 없음' : '-')],
     ['색의 원인', shEsc(c.t)],
   ]), `설문 xkcd Color Survey (Randall Munroe, 2010) · 계열은 응답 색을 색상각으로 나눈 작업자 집계 · 옛 색 사전 ISCC-NBS 정리본 · 색의 원인 ${shEsc(c.s)} ${shCF[c.c] || ''}`);
   const envS = shSec('③', '생기는 환경', shKv([
@@ -105,10 +105,10 @@ function shGemHTML(g) {
 <h4>좌표 있는 기록이 든 지질 면의 계열</h4>${famT ? shBars(s.fam, famT) : `<p class="none">${s.sea ? '바다 면에만 기록됨(진주·산호)' : '지질 면에 든 기록 없음'}</p>`}`,
     'mindat.org (Ralph et al.) 산지 기록을 나라별·면별로 센 숫자만 씀 · 기록은 보고 수이며 산출량이 아님 · 지질 면 Macrostrat (CC BY 4.0), 계열은 작업자 분류');
   const tl = r.tl || [];
-  const recS = shSec('④', '기록의 역사', tl.length ? `<table class="tb tl"><thead><tr><th>해</th><th>사건</th><th>출처</th><th>신뢰도</th></tr></thead><tbody>${tl.map(([y, cf, ev, src]) => `<tr><td>${shYTxt(y)}</td><td>${shEsc(ev)}</td><td>${shEsc(src)}</td><td>${shCF[cf] || '-'}</td></tr>`).join('')}</tbody></table>` : '<p class="none">연표에 남은 기록 없음</p>',
+  const recS = shSec('④', '기록의 역사', tl.length ? `<ol class="ls">${tl.map(([y, cf, ev, src]) => `<li><span class="y">${shYTxt(y)}</span><div><p>${shEsc(ev)}</p><small>${shEsc(src)} · 신뢰도 ${shCF[cf] || '-'}</small></div></li>`).join('')}</ol>` : '<p class="none">연표에 남은 기록 없음</p>',
     `연표 2차 대조 ${s.tl2 ? shEsc(shTwo(s.tl2)) : '-'} · 신뢰도 높음·중간만 실음`);
   const pins = s.pins || [];
-  const pinS = shSec('핀', '산지 핀', pins.length ? `<table class="tb pins"><thead><tr><th>산지</th><th>구분</th><th>좌표</th><th>출처</th></tr></thead><tbody>${pins.map(p => `<tr><td>${shEsc(p.n)}</td><td>${shST[p.s] || '-'}</td><td>${p.lat}, ${p.lng}</td><td><a href="${shEsc(p.src)}" target="_blank" rel="noopener">위키백과</a></td></tr>`).join('')}</tbody></table>` : '<p class="none">좌표가 확인된 산지 핀 없음</p>',
+  const pinS = shSec('핀', '산지 핀', pins.length ? `<ol class="ls">${pins.map(p => `<li><span class="y">${shST[p.s] || '-'}</span><div><p>${shEsc(p.n)}</p><small>${p.lat}, ${p.lng} · <a href="${shEsc(p.src)}" target="_blank" rel="noopener">위키백과</a></small></div></li>`).join('')}</ol>` : '<p class="none">좌표가 확인된 산지 핀 없음</p>',
     '좌표는 위키백과(CC BY-SA 4.0) 문서 좌표 · 지구 화면에서 크게 확대하면 보임');
   return `<div class="grid">${nameS}${colS}${envS}${recS}</div><div class="grid">${landS}${pinS}</div>`;
 }
