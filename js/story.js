@@ -10,14 +10,15 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2130';
-import { STORY, SITES, GEMS } from './data.js?v=2130';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2130';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2130';
-import { markLayer } from './shards.js?v=2130';
-import { flyTo } from './view.js?v=2130';
-import { kick } from './main.js?v=2130';
-import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2130';
+import { TALE, TR, RING } from './config.js?v=2131';
+import { STORY, SITES, GEMS } from './data.js?v=2131';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2131';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2131';
+import { markLayer } from './shards.js?v=2131';
+import { flyTo } from './view.js?v=2131';
+import { kick } from './main.js?v=2131';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2131';
+import { discPal } from './hud.js?v=2131';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -149,7 +150,7 @@ export function storyGo(i) { if (!SG) return; if (sheetOn()) sheetClose(); CH = 
 
 function quiet() {
   while (stTimers.length) clearTimeout(stTimers.pop()); mineT0 = 0; envSet(null);
-  if (eraRun || S.pal) { eraRun = null; S.pal = null; markLayer() }
+  if (eraRun || S.pal) { eraRun = null; S.pal = null; markLayer(); discPal() }
   if (T) T.box.classList.remove('era');
   S.pinGrp = null; S.pinK = null;
 }
@@ -224,9 +225,9 @@ export function storyTick(now) {
     if (u >= 0) {
       const i = Math.min(R.steps.length - 1, Math.floor(u / TALE.ERA)), k = ease(Math.min(1, (u - i * TALE.ERA) / TALE.MIX)), a = i ? R.steps[i - 1] : null, b = R.steps[i];
       if (!S.pal || S.pal.g !== R.g) S.pal = { g: R.g, a, b, k: -1 };
-      if (S.pal.a !== a || S.pal.b !== b || S.pal.k !== k) { S.pal.a = a; S.pal.b = b; S.pal.k = k; markLayer() }
+      if (S.pal.a !== a || S.pal.b !== b || S.pal.k !== k) { S.pal.a = a; S.pal.b = b; S.pal.k = k; markLayer(); discPal() }
       if (i !== R.i) { R.i = i; eraMark(R.slot[i], R.head[i]) }
-      if (i === R.steps.length - 1 && k >= 1) { eraRun = null; S.pal = null; markLayer(); if (T) T.box.classList.remove('era') }
+      if (i === R.steps.length - 1 && k >= 1) { eraRun = null; S.pal = null; markLayer(); discPal(); if (T) T.box.classList.remove('era') }
     }
     busy = true;
   }

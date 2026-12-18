@@ -1,12 +1,12 @@
 // View: zoom about the globe centre only (no panning), drag to rotate, click a gem; the HUD is HTML and stays put
-import { ZMIN, ZMAX, ZOOM_SETTLE, ZOOM_BTN, ZOOM_KEY, ZOOM_DBL, WHEEL, WHEEL_PINCH, TR, TALE, LON0, LAT0 } from './config.js?v=2130';
-import { GEMS } from './data.js?v=2130';
-import { V, L, S, cv, reduce } from './state.js?v=2130';
-import { makeSprites, hitGem } from './gems.js?v=2130';
-import { show, toggle } from './hud.js?v=2130';
-import { storyStep } from './story.js?v=2130';
-import { ease } from './projection.js?v=2130';
-import { kick, viewMoved } from './main.js?v=2130';
+import { ZMIN, ZMAX, ZOOM_SETTLE, ZOOM_BTN, ZOOM_KEY, ZOOM_DBL, WHEEL, WHEEL_PINCH, TR, TALE, LON0, LAT0 } from './config.js?v=2131';
+import { GEMS } from './data.js?v=2131';
+import { V, L, S, cv, reduce } from './state.js?v=2131';
+import { makeSprites, hitGem } from './gems.js?v=2131';
+import { show, toggle } from './hud.js?v=2131';
+import { storyStep } from './story.js?v=2131';
+import { ease } from './projection.js?v=2131';
+import { kick, viewMoved } from './main.js?v=2131';
 
 export function applyView() { L.gR = L.R0 * V.z; L.gr = L.gr0 * V.z; L.gx = L.cx0; L.gy = L.cy0 }
 
