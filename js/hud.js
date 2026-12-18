@@ -1,12 +1,12 @@
 // HUD (HTML, four corners): gem card, gem toggles, "자세히" popup (v2.10.2: rock shells and the off button removed, see view.js home)
-import { CARD_MAX, TR } from './config.js?v=2121';
-import { GEMS } from './data.js?v=2121';
-import { V, S, reduce } from './state.js?v=2121';
-import { ease } from './projection.js?v=2121';
-import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2121';
-import { startFlash } from './flash.js?v=2121';
-import { kick, refresh } from './main.js?v=2121';
-import { storyOn, storyOff, storyCard } from './story.js?v=2121';
+import { CARD_MAX, TR } from './config.js?v=2122';
+import { GEMS } from './data.js?v=2122';
+import { V, S, reduce } from './state.js?v=2122';
+import { ease } from './projection.js?v=2122';
+import { prep, aim, reproj, hasShards, landed, markLayer } from './shards.js?v=2122';
+import { startFlash } from './flash.js?v=2122';
+import { kick, refresh } from './main.js?v=2122';
+import { storyOn, storyOff, storyCard } from './story.js?v=2122';
 
 const info = document.getElementById('info'), land = document.getElementById('land'), tg = document.getElementById('toggles');
 
