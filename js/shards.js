@@ -1,11 +1,11 @@
 // Shards: each gem cell flies to a map face holding a record and becomes that face's shape
 // Landed shards live on their own offscreen layer, redrawn only when the view changes or a gem leaves;
 // a gem that lands on top of the others is simply drawn over the layer. Each frame draws only the flying ones.
-import { N, NL, DUR, SEAM } from './config.js?v=2125';
-import { MAP, GEMS, RANK } from './data.js?v=2125';
-import { V, L, S, ctx } from './state.js?v=2125';
-import { pts, flatPts, shade, resample, grow, cen, ease, trace, seamPath } from './projection.js?v=2125';
-import { startFlash } from './flash.js?v=2125';
+import { N, NL, DUR, SEAM } from './config.js?v=2126';
+import { MAP, GEMS, RANK } from './data.js?v=2126';
+import { V, L, S, ctx } from './state.js?v=2126';
+import { pts, flatPts, shade, resample, grow, cen, ease, trace, seamPath } from './projection.js?v=2126';
+import { startFlash } from './flash.js?v=2126';
 
 export const hasShards = g => g.F.length > 0 || g.S.length > 0;
 

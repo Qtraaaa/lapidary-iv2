@@ -10,13 +10,14 @@
 // v2.9.0 (가안, 사용자 261217 "안B 시추 코어"): the right side of the stage is the gem's core (see coreSvg); its sections open the chapters
 // v2.10.0 (사용자 261218 "레이아웃 좌우 안 맞음" · "색 막대는 지구 아래 가로 띠"): the core lies on its side under the globe (sgB, left = 2010 survey → right = land),
 // the right side keeps only this chapter's labels, and both sides share one band centred on the globe at the same distance from it
-import { TALE, TR, RING } from './config.js?v=2125';
-import { STORY, SITES, GEMS } from './data.js?v=2125';
-import { V, L, S, ctx, cv, reduce } from './state.js?v=2125';
-import { GL, GS, rot, ease, trace } from './projection.js?v=2125';
-import { markLayer } from './shards.js?v=2125';
-import { flyTo } from './view.js?v=2125';
-import { kick } from './main.js?v=2125';
+import { TALE, TR, RING } from './config.js?v=2126';
+import { STORY, SITES, GEMS } from './data.js?v=2126';
+import { V, L, S, ctx, cv, reduce } from './state.js?v=2126';
+import { GL, GS, rot, ease, trace } from './projection.js?v=2126';
+import { markLayer } from './shards.js?v=2126';
+import { flyTo } from './view.js?v=2126';
+import { kick } from './main.js?v=2126';
+import { sheetOpen, sheetClose, sheetOn, sheetSwitching } from './sheet.js?v=2126';
 
 const CHS = [['n', '이름'], ['c', '색'], ['l', '땅'], ['r', '기록']];
 const CHK = ['이름이 온 곳', '이름이 가리킨 색', '생기는 환경', '기록의 역사']; // v2.11.13 ③ shortened so the 2×2 tabs stay one line // v2.11.2 chapter kicker
@@ -35,16 +36,18 @@ const unit = (lat, lng) => { const la = lat * DEG, lo = lng * DEG, c = Math.cos(
 // v2.11.0 (사용자 261218 "뭘 눌러야 하는지 가이드가 없거나 구석에 몰려 있음"): one line at the top centre says what to do next,
 // changing with the state (nothing lit → lit gem, chapter by chapter); its 안내 button opens the guide (#more)
 // v2.11.8 (사용자 261218 "이거 아직도 이럼"): the next chapter by its kicker name, not a bare '② 색'
-const NEXT = () => `${'①②③④'[(CH + 1) % 4]} ${CHK[(CH + 1) % 4]}`;
+const NEXT = () => CH === 3 ? '⑤ 기록 데이터' : `${'①②③④'[CH + 1]} ${CHK[CH + 1]}`; // v2.12.0 after ④ comes the data sheet
 function coach() {
   // v2.11.4 (가상 사용자 테스트 261218 "아무것도 안 골랐는데 가넷 카드가 떠 있음"): with nothing lit and nothing under the pointer the two cards wait empty
   document.body.classList.toggle('idle', !(S.taleOn && SG) && !S.hover);
   const el = document.getElementById('coach'); if (!el) return; let a, b;
+  if (T && T.sx) { T.sx.disabled = !SG; T.sx.setAttribute('aria-pressed', sheetOn()) }
   if (!S.taleOn || !SG) { a = '궤도 위 보석을 하나 눌러 보세요'; b = '지구는 끌어서 돌리고, 휠이나 두 손가락으로 확대 · 안쪽 궤도는 1월~12월 탄생석' }
+  else if (sheetOn()) { a = `⑤ 기록 데이터 · ${SG.ko}`; b = '← 키, Esc, ‘지구로’ 버튼은 ④로 돌아감 · 26종 비교에서 다른 보석 줄을 누르면 그 보석으로' }
   else {
-    a = CH < 3 ? `지구를 누르면 다음 장, ${NEXT()}` : `마지막 장 · 지구를 누르면 처음 장, ${NEXT()}`;
+    a = `지구를 누르면 다음 장, ${NEXT()}`;
     b = CH === 2 ? '왼쪽 환경 이름에 마우스를 올리면 같은 환경 보석들이 지구에 겹쳐 보임 · 빈 곳이나 Esc는 처음 화면'
-      : '← → 키, 지구 아래 호, 왼쪽 아래 ① ~ ④ 탭으로도 넘김 · 빈 곳이나 Esc는 처음 화면';
+      : '← → 키, 지구 아래 호, 왼쪽 아래 ① ~ ⑤ 탭으로도 넘김 · 빈 곳이나 Esc는 처음 화면';
   }
   const k = a + '|' + b; if (el.dataset.k === k) return; el.dataset.k = k;
   el.querySelector('b').textContent = a; el.querySelector('i').textContent = b;
@@ -54,7 +57,7 @@ export function initStory() {
   setInterval(coach, 250);
   const info = document.getElementById('info');
   info.insertAdjacentHTML('beforeend', `<section class="st" aria-label="이야기"><h3>이야기 · <span class="gn">보석을 누르면 ① ~ ④</span></h3>
-<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 ① ~ ④">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${'①②③④'[i]}</em>${CHK[i]}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button></div></section>`);
+<div class="sn"><div class="tabs" role="tablist" aria-label="이야기 ① ~ ④">${CHS.map(([, t], i) => `<button type="button" role="tab" data-i="${i}" aria-selected="false" aria-controls="story" disabled><em>${'①②③④'[i]}</em>${CHK[i]}</button>`).join('')}</div><button type="button" class="pv" aria-label="앞 장" disabled>‹</button><button type="button" class="nx" aria-label="다음 장" disabled>›</button><button type="button" class="sx" aria-pressed="false" disabled>⑤ 기록 데이터 · 표로 보기</button></div></section>`);
   document.querySelector('.stagebox').insertAdjacentHTML('afterend', `<div class="story off" id="story" role="tabpanel" aria-live="polite">
 <section class="sgL"><div class="in"><p class="sk"></p><div class="sh"></div><p class="sl"></p><p class="ss"></p></div></section><section class="sgR"><div class="in"><div class="sv"></div></div></section><section class="sgB"><div class="sb"></div></section></div>`);
   const st = info.lastElementChild, box = document.getElementById('story');
@@ -64,6 +67,7 @@ export function initStory() {
   T.sb.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) storyGo(+b.dataset.go) }); // v2.9.0: core sections
   T.sb.addEventListener('keydown', e => { const b = e.target.closest('[data-go]'); if (b && (e.key === 'Enter' || e.key === ' ')) { storyGo(+b.dataset.go); e.preventDefault() } });
   T.pv.onclick = () => storyStep(-1); T.nx.onclick = () => storyStep(1);
+  T.sx = st.querySelector('.sx'); T.sx.onclick = () => sheetOn() ? sheetClose() : toSheet();
   // ③ setting buttons: hover / focus shows the overlay, leaving clears it; a press toggles it (touch)
   const evOf = e => e.target.closest && e.target.closest('.ev:not([disabled])');
   T.sh.addEventListener('pointerover', e => { const b = evOf(e); if (b && e.pointerType === 'mouse') envSet(b.dataset.env) });
@@ -135,11 +139,13 @@ export function storyOn(g) { SG = g; CH = 0; S.taleOn = true; MP = pickMine(g); 
 // so it is a random one, mine-level coordinates first (p = mine); place-name gems show the land in the name first, then the site
 let MP = null, mineT0 = 0;
 function pickMine(g) { const ps = sitesOf(g), ms = ps.filter(s => s.p === 'mine'), L = ms.length ? ms : ps; return L.length ? L[Math.floor(Math.random() * L.length)] : null }
-export function storyOff(g) { if (SG !== g) return; quiet(); SG = null; S.taleOn = false; delete document.body.dataset.ch; paint(); kick() }
+export function storyOff(g) { if (SG !== g) return; if (!sheetSwitching()) sheetClose(); quiet(); SG = null; S.taleOn = false; delete document.body.dataset.ch; paint(); kick() }
 // next / previous page: after ④ comes ① again; before ① nothing
-export function storyStep(d) { if (SG) storyGo(d > 0 ? (CH + 1) % 4 : Math.max(0, CH - 1)) }
+export function storyStep(d) { if (!SG) return; if (d > 0 && CH === 3) { toSheet(); return } storyGo(d > 0 ? CH + 1 : Math.max(0, CH - 1)) }
+// v2.12.0 ⑤: the sheet slides in over the globe; going back lands on ④
+function toSheet() { if (SG) sheetOpen(SG, () => { if (SG && CH !== 3) storyGo(3) }) }
 // the same tab again replays its move (the viewer may have turned the globe away meanwhile)
-export function storyGo(i) { if (!SG) return; CH = i; enter(false) }
+export function storyGo(i) { if (!SG) return; if (sheetOn()) sheetClose(); CH = i; enter(false) }
 
 function quiet() {
   while (stTimers.length) clearTimeout(stTimers.pop()); mineT0 = 0; envSet(null);
