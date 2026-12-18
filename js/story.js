@@ -177,7 +177,8 @@ function eraStart(d) {
   const er = d.c.er; if (!er.length || reduce) return;
   const rgb = h => [1, 3, 5].map(j => parseInt(h.substr(j, 2), 16));
   eraRun = { g: SG, steps: er.map(e => e[2].map(c => rgb(c[1]))).concat([null]), slot: er.map(e => EYRS.indexOf(e[0])).concat([5]),
-    head: er.map(e => [e[2].map(c => c[0]).filter((v, i, a) => a.indexOf(v) === i).join(' · '), `${e[1]} ${e[0]}`]).concat([[`${SG.ko}의 설문 색`, '2010 xkcd 색 설문']]), t0: performance.now() + 250, i: -1 };
+    head: er.map(e => [e[2].map(c => c[0]).filter((v, i, a) => a.indexOf(v) === i).join(' · '), `${e[1]} ${e[0]}`]).concat([[`${SG.ko}의 설문 색`, '2010 xkcd 색 설문']]), t0: performance.now() + TALE.ERA, i: -1 };
+  // v2.10.4 (사용자 261218): the summary headline ("옛 색 사전 n권 → 2010 설문") stays one ERA before the first dictionary (was 0.25 s, it flashed)
 }
 function eraMark(slot, head) {
   if (!T) return; T.box.classList.add('era'); T.box.querySelectorAll('[data-s]').forEach(el => el.classList.toggle('on', +el.dataset.s === slot));

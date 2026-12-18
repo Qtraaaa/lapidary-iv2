@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Lapidary v2.10.3 (v2.10.2 + ③ 땅: 원소 빼고 주 생성 환경만, 환경에 올리면 같은 환경 보석들의 기록 면이 지구에 겹침, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
+<!-- Lapidary v2.10.4 (v2.10.3 + ② 색: 첫 요약 제목이 0.25초 만에 사라지던 것을 2.2초 보여 준 뒤 옛 색 사전으로, 261218) · code in js/ (ES modules), standalone file: python tools/make_standalone.py · sources and terms: docs/DATA_SOURCES.md -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1602,7 +1602,8 @@ function eraStart(d) {
   const er = d.c.er; if (!er.length || reduce) return;
   const rgb = h => [1, 3, 5].map(j => parseInt(h.substr(j, 2), 16));
   eraRun = { g: SG, steps: er.map(e => e[2].map(c => rgb(c[1]))).concat([null]), slot: er.map(e => EYRS.indexOf(e[0])).concat([5]),
-    head: er.map(e => [e[2].map(c => c[0]).filter((v, i, a) => a.indexOf(v) === i).join(' · '), `${e[1]} ${e[0]}`]).concat([[`${SG.ko}의 설문 색`, '2010 xkcd 색 설문']]), t0: performance.now() + 250, i: -1 };
+    head: er.map(e => [e[2].map(c => c[0]).filter((v, i, a) => a.indexOf(v) === i).join(' · '), `${e[1]} ${e[0]}`]).concat([[`${SG.ko}의 설문 색`, '2010 xkcd 색 설문']]), t0: performance.now() + TALE.ERA, i: -1 };
+  // v2.10.4 (사용자 261218): the summary headline ("옛 색 사전 n권 → 2010 설문") stays one ERA before the first dictionary (was 0.25 s, it flashed)
 }
 function eraMark(slot, head) {
   if (!T) return; T.box.classList.add('era'); T.box.querySelectorAll('[data-s]').forEach(el => el.classList.toggle('on', +el.dataset.s === slot));
